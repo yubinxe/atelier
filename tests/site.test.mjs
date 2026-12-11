@@ -69,5 +69,5 @@ test("v2: 홈 구성(히어로 흐름도·비교·방법론·실제 시연), 인
   assert.match(h, /시뮬레이션 · 가상 데이터/);
   assert.match(readFileSync(P("insights/index.html"), "utf8"), /noindex/);
   assert.doesNotMatch(readFileSync(P("sitemap.xml"), "utf8"), /insights/);
-  assert.match(readFileSync(P("about/index.html"), "utf8"), /경국은 아뜰리에 AX의 고객이나 협력 기관이 아닙니다/);
+  assert.match(readFileSync(P("about/index.html"), "utf8"), /그 법무법인은 아뜰리에 AX의 고객이나 협력 기관이 아닙니다/);
 });
