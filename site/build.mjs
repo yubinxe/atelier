@@ -25,8 +25,8 @@ const T = {
 };
 const path = (lang, p) => (lang === "en" ? "/en" : "") + (p ? `/${p}/` : "/");
 
-function layout({ lang, page, title, desc, body, noindex = false, dark = true }) {
-  const t = T[lang], other = lang === "ko" ? "en" : "ko", url = ORG.url + path(lang, page);
+function layout({ lang, page, title, desc, body, noindex = false, dark = true, altPath = null, hasAlt = true }) {
+  const t = T[lang], other = lang === "ko" ? "en" : "ko", url = ORG.url + path(lang, page), altPage = altPath ?? page;
   const full = page ? `${title} — ${lang === "ko" ? ORG.nameKo : ORG.nameEn}` : title;
   const nav = t.nav.map(([p, n]) => `<a href="${path(lang, p)}"${p === page ? ' aria-current="page"' : ""}>${n}</a>`).join("");
   const ld = page ? "" : `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "ProfessionalService", name: ORG.nameEn, alternateName: ORG.nameKo, url: ORG.url, logo: ORG.url + "/assets/mark.svg", image: ORG.url + "/assets/og.png", description: desc, foundingDate: String(ORG.founded), address: { "@type": "PostalAddress", addressLocality: "Seoul", addressCountry: "KR" }, areaServed: "KR", knowsLanguage: ["ko", "en"], knowsAbout: ["AI transformation", "Process innovation", "Workflow automation", "AI software development"] })}</script>`;
@@ -38,9 +38,9 @@ function layout({ lang, page, title, desc, body, noindex = false, dark = true })
 <title>${esc(full)}</title>
 <meta name="description" content="${esc(desc)}">
 ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">
-<link rel="alternate" hreflang="ko" href="${ORG.url + path("ko", page)}">
-<link rel="alternate" hreflang="en" href="${ORG.url + path("en", page)}">
-<link rel="alternate" hreflang="x-default" href="${ORG.url + path("ko", page)}">`}
+<link rel="alternate" hreflang="ko" href="${ORG.url + path("ko", altPage)}">
+<link rel="alternate" hreflang="en" href="${ORG.url + path("en", altPage)}">
+<link rel="alternate" hreflang="x-default" href="${ORG.url + path("ko", altPage)}">`}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${lang === "ko" ? ORG.nameKo : ORG.nameEn}">
 <meta property="og:title" content="${esc(full)}">
@@ -60,8 +60,8 @@ ${ld}
 <a class="skip" href="#main">${t.skip}</a>
 <header class="top${dark ? " on-dark" : ""}" id="top"><div class="wrap">
   <a class="brand" href="${path(lang, "")}" aria-label="${lang === "ko" ? ORG.nameKo : ORG.nameEn}">${MARK()}<span>Atelier AX</span></a>
-  <nav class="nav" aria-label="${lang === "ko" ? "주요 메뉴" : "Main"}">${nav}<a class="lang" href="${path(other, page)}" hreflang="${other}" lang="${other}" aria-label="${t.otherLabel}">${t.other}</a><a class="btn sm" href="${path(lang, "contact")}">${t.contact}</a></nav>
-  <details class="menu"><summary aria-label="${t.menu}"><i aria-hidden="true"></i>${t.menu}</summary><div class="sheet">${t.nav.map(([p, n], i) => `<a href="${path(lang, p)}">${n}<span>0${i + 1}</span></a>`).join("")}<a href="${path(other, page)}" hreflang="${other}" lang="${other}">${t.otherLabel}<span>${t.other}</span></a><a class="btn" href="${path(lang, "contact")}">${t.contact}</a></div></details>
+  <nav class="nav" aria-label="${lang === "ko" ? "주요 메뉴" : "Main"}">${nav}<a class="lang" href="${path(other, altPage)}" hreflang="${other}" lang="${other}" aria-label="${t.otherLabel}">${t.other}</a><a class="btn sm" href="${path(lang, "contact")}">${t.contact}</a></nav>
+  <details class="menu"><summary aria-label="${t.menu}"><i aria-hidden="true"></i>${t.menu}</summary><div class="sheet">${t.nav.map(([p, n], i) => `<a href="${path(lang, p)}">${n}<span>0${i + 1}</span></a>`).join("")}<a href="${path(other, altPage)}" hreflang="${other}" lang="${other}">${t.otherLabel}<span>${t.other}</span></a><a class="btn" href="${path(lang, "contact")}">${t.contact}</a></div></details>
 </div></header>
 <main id="main" tabindex="-1">
 ${body}
@@ -71,7 +71,7 @@ ${body}
     <div class="who"><a class="brand" href="${path(lang, "")}">${MARK()}<span>Atelier AX</span></a><p>${t.foot.tag}</p></div>
     <nav aria-label="${t.foot.company}"><b>${t.foot.company}</b><a href="${path(lang, "about")}">${t.nav[4][1]}</a><a href="${path(lang, "contact")}">${t.contact}</a></nav>
     <nav aria-label="${t.foot.explore}"><b>${t.foot.explore}</b><a href="${path(lang, "services")}">${t.nav[0][1]}</a><a href="${path(lang, "work")}">${t.nav[1][1]}</a><a href="${path(lang, "lab")}">${t.nav[2][1]}</a><a href="${path(lang, "insights")}">${t.nav[3][1]}</a><a href="/studio/">${t.foot.demo}</a></nav>
-    <nav aria-label="${t.foot.legal}"><b>${t.foot.legal}</b><a href="${path(lang, "privacy")}">${t.foot.privacy}</a><a href="${path(other, page)}" hreflang="${other}" lang="${other}">${t.otherLabel}</a></nav>
+    <nav aria-label="${t.foot.legal}"><b>${t.foot.legal}</b><a href="${path(lang, "privacy")}">${t.foot.privacy}</a><a href="${path(other, altPage)}" hreflang="${other}" lang="${other}">${t.otherLabel}</a></nav>
   </div>
   <div class="legal"><span>${t.foot.biz}</span><span>© ${ORG.founded} Atelier AX</span></div>
 </div></footer>
@@ -348,12 +348,23 @@ pages.insights = (lang) => {
   return layout({ lang, page: "insights", title: ko ? "인사이트" : "Insights", noindex: posts.length === 0,
     desc: ko ? "아뜰리에 AX의 인사이트 — AI 전환, 업무 혁신, 제품 엔지니어링에 관한 글." : "Insights from Atelier AX on AI transformation, process innovation and product engineering.",
     body: `<section class="page-head"><div class="wrap"><p class="kicker">${ko ? "인사이트" : "Insights"}</p><h1 class="display">${ko ? "현장에서 정리한 생각을 씁니다." : "Notes written from the work itself."}</h1>
-  <p class="lede">${posts.length ? "" : ko ? "아직 발행한 글이 없습니다. 첫 글을 준비하고 있으며, 아래는 다룰 주제입니다." : "Nothing has been published yet. The first pieces are in preparation; these are the topics they will cover."}</p></div></section>
+  <p class="lede">${posts.length ? (ko ? `현장에서 정리한 글 ${posts.length}편을 실었습니다.` : `${posts.length} notes from the work.`) : ko ? "아직 발행한 글이 없습니다. 첫 글을 준비하고 있으며, 아래는 다룰 주제입니다." : "Nothing has been published yet. The first pieces are in preparation; these are the topics they will cover."}</p></div></section>
 <section class="sec" style="padding-top:clamp(48px,6vw,80px)"><div class="wrap">
   ${posts.length ? `<ul class="topics">${posts.map((p) => `<li><span class="meta">${esc(p.date)} · ${esc(p.topic)}</span><h2 class="h3"><a href="${path(lang, "insights/" + p.slug)}">${esc(p.title)}</a></h2><p>${esc(p.summary)}</p></li>`).join("")}</ul>`
     : `<h2 class="h3" style="margin-bottom:18px">${ko ? "준비 중인 주제" : "Topics in preparation"}</h2><ul class="topics">${topics.map(([t, h, d]) => `<li data-reveal><span class="meta">${t}</span><h3 class="h3">${h}</h3><p>${d}</p></li>`).join("")}</ul>`}
 </div></section>` });
 };
+
+// 인사이트 글 한 편 — 본문은 POSTS[].body(HTML). 영문판이 없으므로 언어 전환은 인사이트 목록으로 보낸다.
+function postPage(p) {
+  const lang = p.lang, ko = lang === "ko";
+  return layout({ lang, page: `insights/${p.slug}`, altPath: "insights", hasAlt: false,
+    title: p.title, desc: p.summary.slice(0, 150),
+    body: `<section class="page-head"><div class="wrap"><p class="kicker">${ko ? "인사이트" : "Insights"} · ${esc(p.topic)}</p><h1 class="display">${esc(p.title)}</h1>
+  <p class="lede">${esc(p.subtitle)}</p><p class="meta">${esc(p.date)} · ${esc(p.author)}</p></div></section>
+<section class="sec" style="padding-top:clamp(40px,5vw,64px)"><div class="wrap"><div class="prose">${p.body}</div>
+  <p class="note">${esc(p.note)}</p><p class="note"><a href="${path(lang, "insights")}">${ko ? "← 인사이트 목록" : "← All insights"}</a></p></div></section>` });
+}
 
 pages.contact = (lang) => {
   const ko = lang === "ko", faq = ko ? FAQ.k : FAQ.e;
@@ -421,11 +432,17 @@ for (const lang of ["ko", "en"]) for (const [name, fn] of Object.entries(pages))
   written.push(out((lang === "en" ? "en/" : "") + (p ? `${p}/` : "") + "index.html", fn(lang)));
 }
 written.push(out("404.html", nf));
+for (const post of POSTS) written.push(out(`${post.lang === "en" ? "en/" : ""}insights/${post.slug}/index.html`, postPage(post)));
 written.push(out("assets/site.css", "/* fonts: Pretendard Variable · JetBrains Mono (Latin) — files under /_next/static/media */\n" + readFileSync(join(HERE, "fonts.css.part"), "utf8") + "\n" + readFileSync(join(HERE, "style.css"), "utf8")));
-const urls = ["", "services", "work", "lab", "about", "contact", "privacy"].concat(POSTS.length ? ["insights"] : []);
+const urls = ["", "services", "work", "lab", "about", "contact", "privacy"];
+const hasPosts = { ko: POSTS.some((p) => p.lang === "ko"), en: POSTS.some((p) => p.lang === "en") };
+const pair = (u, l) => `<url><loc>${ORG.url + path(l, u)}</loc><xhtml:link rel="alternate" hreflang="${l}" href="${ORG.url + path(l, u)}"/></url>`;
+const smEntries = urls.flatMap((u) => [pair(u, "ko"), pair(u, "en")])
+  .concat(["ko", "en"].filter((l) => hasPosts[l]).map((l) => pair("insights", l)))
+  .concat(POSTS.map((p) => `<url><loc>${ORG.url + path(p.lang, "insights/" + p.slug)}</loc></url>`));
 written.push(out("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${urls.flatMap((u) => ["ko", "en"].map((l) => `  <url><loc>${ORG.url + path(l, u)}</loc><xhtml:link rel="alternate" hreflang="ko" href="${ORG.url + path("ko", u)}"/><xhtml:link rel="alternate" hreflang="en" href="${ORG.url + path("en", u)}"/></url>`)).join("\n")}
+${smEntries.join("\n")}
 </urlset>
 `));
 written.push(out("robots.txt", `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /studio/\nDisallow: /console/\n\nSitemap: ${ORG.url}/sitemap.xml\n`));
