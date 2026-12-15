@@ -3,7 +3,7 @@ import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ORG, SERVICES, METHOD, WORK, PAINS, BA, DIFF, INDUSTRIES, FOUNDER, FAQ, POSTS, TOPICS } from "./content.mjs";
-import { ldJson } from "./schema.mjs";
+import { ldJson, articleLd, blogLd, PERSON } from "./schema.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, "..", "public");
 const V = "7"; // 정적 자산 캐시 버전
@@ -26,11 +26,18 @@ const T = {
 };
 const path = (lang, p) => (lang === "en" ? "/en" : "") + (p ? `/${p}/` : "/");
 
-function layout({ lang, page, title, desc, body, noindex = false, dark = true, altPath = null, hasAlt = true }) {
+function layout({ lang, page, title, desc, body, noindex = false, dark = true, altPath = null, hasAlt = true, ogType = "website", article = null, extraLd = [] }) {
   const t = T[lang], other = lang === "ko" ? "en" : "ko", url = ORG.url + path(lang, page), altPage = altPath ?? page;
   const full = page ? `${title} — ${lang === "ko" ? ORG.nameKo : ORG.nameEn}` : title;
   const nav = t.nav.map(([p, n]) => `<a href="${path(lang, p)}"${p === page ? ' aria-current="page"' : ""}>${n}</a>`).join("");
-  const ld = noindex ? "" : ldJson(lang, page);
+  const ld = noindex ? "" : ldJson(lang, page, extraLd);
+  // 영문판이 없는 지면(인사이트 글)은 같은 글의 다른 언어판이 없으므로, 목록 주소를 hreflang 으로 걸지 않고 자기 언어만 밝힌다.
+  const alt = !hasAlt
+    ? `<link rel="alternate" hreflang="${lang}" href="${url}">\n<link rel="alternate" hreflang="x-default" href="${url}">`
+    : `<link rel="alternate" hreflang="ko" href="${ORG.url + path("ko", altPage)}">\n<link rel="alternate" hreflang="en" href="${ORG.url + path("en", altPage)}">\n<link rel="alternate" hreflang="x-default" href="${ORG.url + path("ko", altPage)}">`;
+  const articleMeta = article
+    ? `<meta property="article:published_time" content="${article.date}">\n<meta property="article:author" content="${esc(article.author)}">\n<meta property="article:section" content="${esc(article.section)}">`
+    : "";
   return `<!doctype html>
 <html lang="${lang}" class="${lang}">
 <head>
@@ -39,17 +46,21 @@ function layout({ lang, page, title, desc, body, noindex = false, dark = true, a
 <title>${esc(full)}</title>
 <meta name="description" content="${esc(desc)}">
 ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">
-<link rel="alternate" hreflang="ko" href="${ORG.url + path("ko", altPage)}">
-<link rel="alternate" hreflang="en" href="${ORG.url + path("en", altPage)}">
-<link rel="alternate" hreflang="x-default" href="${ORG.url + path("ko", altPage)}">`}
-<meta property="og:type" content="website">
+${alt}`}
+<meta property="og:type" content="${ogType}">
 <meta property="og:site_name" content="${lang === "ko" ? ORG.nameKo : ORG.nameEn}">
 <meta property="og:title" content="${esc(full)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${ORG.url}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:locale" content="${lang === "ko" ? "ko_KR" : "en_US"}">
+${articleMeta}
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(full)}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="${ORG.url}/assets/og.png">
 <meta name="theme-color" content="#0a1122">
 <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css?v=${V}">
@@ -347,6 +358,7 @@ pages.about = (lang) => {
 pages.insights = (lang) => {
   const ko = lang === "ko", posts = POSTS.filter((p) => p.lang === lang), topics = ko ? TOPICS.k : TOPICS.e;
   return layout({ lang, page: "insights", title: ko ? "인사이트" : "Insights", noindex: posts.length === 0,
+    extraLd: posts.length ? [blogLd(lang, posts)] : [],
     desc: ko ? "아뜰리에 AX의 인사이트 — AI 전환, 업무 혁신, 제품 엔지니어링에 관한 글." : "Insights from Atelier AX on AI transformation, process innovation and product engineering.",
     body: `<section class="page-head"><div class="wrap"><p class="kicker">${ko ? "인사이트" : "Insights"}</p><h1 class="display">${ko ? "현장에서 정리한 생각을 씁니다." : "Notes written from the work itself."}</h1>
   <p class="lede">${posts.length ? (ko ? `현장에서 정리한 글 ${posts.length}편을 실었습니다.` : `${posts.length} notes from the work.`) : ko ? "아직 발행한 글이 없습니다. 첫 글을 준비하고 있으며, 아래는 다룰 주제입니다." : "Nothing has been published yet. The first pieces are in preparation; these are the topics they will cover."}</p></div></section>
@@ -361,6 +373,8 @@ function postPage(p) {
   const lang = p.lang, ko = lang === "ko";
   return layout({ lang, page: `insights/${p.slug}`, altPath: "insights", hasAlt: false,
     title: p.title, desc: p.summary.slice(0, 150),
+    ogType: "article", article: { date: p.date, author: PERSON.nameKo, section: p.topic },
+    extraLd: [articleLd(p)],
     body: `<section class="page-head"><div class="wrap"><p class="kicker">${ko ? "인사이트" : "Insights"} · ${esc(p.topic)}</p><h1 class="display">${esc(p.title)}</h1>
   <p class="lede">${esc(p.subtitle)}</p><p class="meta">${esc(p.date)} · ${esc(p.author)}</p></div></section>
 <section class="sec" style="padding-top:clamp(40px,5vw,64px)"><div class="wrap"><div class="prose">${p.body}</div>
@@ -440,7 +454,7 @@ const hasPosts = { ko: POSTS.some((p) => p.lang === "ko"), en: POSTS.some((p) =>
 const pair = (u, l) => `<url><loc>${ORG.url + path(l, u)}</loc><xhtml:link rel="alternate" hreflang="${l}" href="${ORG.url + path(l, u)}"/></url>`;
 const smEntries = urls.flatMap((u) => [pair(u, "ko"), pair(u, "en")])
   .concat(["ko", "en"].filter((l) => hasPosts[l]).map((l) => pair("insights", l)))
-  .concat(POSTS.map((p) => `<url><loc>${ORG.url + path(p.lang, "insights/" + p.slug)}</loc></url>`));
+  .concat(POSTS.map((p) => `<url><loc>${ORG.url + path(p.lang, "insights/" + p.slug)}</loc><lastmod>${p.date}</lastmod></url>`));
 written.push(out("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${smEntries.join("\n")}
