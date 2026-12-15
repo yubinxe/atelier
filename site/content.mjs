@@ -130,9 +130,9 @@ export const INDUSTRIES = [
 
 // 대표 — 사용자가 확인해 준 사실만. 이름·학력·자격은 확인 전이라 쓰지 않는다.
 export const FOUNDER = {
-  k: { role: "아뜰리에 AX 대표", line: "업무 진단 · 시스템 설계 · 개발 · 운영 인수인계",
+  k: { name: "김유빈 (Yubin Kim)", role: "아뜰리에 AX 대표", line: "업무 진단 · 시스템 설계 · 개발 · 운영 인수인계",
     facts: [["직접 하는 일", "업무 진단부터 설계, 개발, 운영 인수인계까지 직접 수행합니다."], ["실무 배경", "법무법인에서 법률 실무 환경을 경험했습니다. 대표 개인의 경력이며, 그 법무법인은 아뜰리에 AX의 고객이나 협력 기관이 아닙니다."], ["공개 작업", "Atelier AX Studio · 국정 한눈에 · 집캐치"], ["관심 분야", "법률·부동산 업무의 AI 전환, 공공데이터 활용, AI 결과의 검증과 승인 구조"]] },
-  e: { role: "Founder, Atelier AX", line: "Diagnosis · system design · engineering · hand-over",
+  e: { name: "Yubin Kim (김유빈)", role: "Founder, Atelier AX", line: "Diagnosis · system design · engineering · hand-over",
     facts: [["Does personally", "Everything from process diagnosis to design, engineering and operational hand-over."], ["Background", "Experience of legal practice at a Korean law firm — the founder's own career; the firm is not a client or partner of Atelier AX."], ["Public work", "Atelier AX Studio · Gukjeong at a Glance · ZipCatch"], ["Interests", "AI transformation in legal and real-estate work, public data, and verification and approval structures for AI"]] },
 };
 

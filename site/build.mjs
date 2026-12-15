@@ -3,6 +3,7 @@ import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ORG, SERVICES, METHOD, WORK, PAINS, BA, DIFF, INDUSTRIES, FOUNDER, FAQ, POSTS, TOPICS } from "./content.mjs";
+import { ldJson } from "./schema.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, "..", "public");
 const V = "7"; // 정적 자산 캐시 버전
@@ -29,7 +30,7 @@ function layout({ lang, page, title, desc, body, noindex = false, dark = true, a
   const t = T[lang], other = lang === "ko" ? "en" : "ko", url = ORG.url + path(lang, page), altPage = altPath ?? page;
   const full = page ? `${title} — ${lang === "ko" ? ORG.nameKo : ORG.nameEn}` : title;
   const nav = t.nav.map(([p, n]) => `<a href="${path(lang, p)}"${p === page ? ' aria-current="page"' : ""}>${n}</a>`).join("");
-  const ld = page ? "" : `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "ProfessionalService", name: ORG.nameEn, alternateName: ORG.nameKo, url: ORG.url, logo: ORG.url + "/assets/mark.svg", image: ORG.url + "/assets/og.png", description: desc, foundingDate: String(ORG.founded), address: { "@type": "PostalAddress", addressLocality: "Seoul", addressCountry: "KR" }, areaServed: "KR", knowsLanguage: ["ko", "en"], knowsAbout: ["AI transformation", "Process innovation", "Workflow automation", "AI software development"] })}</script>`;
+  const ld = noindex ? "" : ldJson(lang, page);
   return `<!doctype html>
 <html lang="${lang}" class="${lang}">
 <head>
@@ -250,7 +251,7 @@ pages.home = (lang) => {
   <div class="l"><p class="kicker">${ko ? "대표" : "Founder"}</p><p class="big" id="h-founder"><span class="fill" data-fill>${ko ? "기획한 사람이 만들고,<br>만든 사람이 설명합니다." : "The person who designs it<br>builds it — and explains it."}</span></p>
     <p class="lede" style="font-size:17px">${ko ? "아뜰리에 AX는 대표 한 사람이 직접 운영하는 스튜디오입니다. 첫 상담에서 들은 이야기가 설계서가 되고, 그 설계서를 쓴 사람이 직접 시스템을 만들고 운영 방법을 설명합니다." : "Atelier AX is run directly by its founder. What you say in the first conversation becomes the design, and the person who wrote that design builds the system and explains how to run it."}</p>
     <div class="ctas"><a class="btn ghost" href="${path(lang, "about")}">${ko ? "회사 소개" : "About the studio"} ${ARR}</a></div></div>
-  <div class="r"><div class="profile" data-reveal><div class="who"><span class="mono">${MARK("#eef2fb")}</span><div><b>${f.role}</b><span>${f.line}</span></div></div>
+  <div class="r"><div class="profile" data-reveal><div class="who"><span class="mono">${MARK("#eef2fb")}</span><div><b>${f.name}</b><span>${f.role}</span><span>${f.line}</span></div></div>
     <dl class="facts">${f.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl></div></div>
 </div></section>
 
@@ -328,7 +329,7 @@ pages.about = (lang) => {
   <p class="lede">${ko ? "아뜰리에 AX는 2026년 서울에서 개인사업자로 출범한 1인 AX 컨설팅 스튜디오입니다. ‘아뜰리에’라는 이름처럼, 고객마다 다른 업무를 직접 들여다보고 그에 맞는 시스템을 정밀하게 만듭니다. 큰 조직을 흉내 내지 않고, 작은 스튜디오의 밀도와 실행력으로 일합니다." : "Atelier AX is a one-person AX consulting studio founded in Seoul in 2026 as a sole proprietorship. As the name suggests, we look closely at each client's work and build a system that fits it precisely — with the focus and execution of a small studio, not the imitation of a large firm."}</p></div></section>
 <section class="sec white" aria-labelledby="h-f"><div class="wrap founder">
   <div class="l"><p class="kicker">${ko ? "대표" : "Founder"}</p><p class="big" id="h-f">${ko ? "기획한 사람이 만들고,<br>만든 사람이 설명합니다." : "The person who designs it<br>builds it — and explains it."}</p></div>
-  <div class="r"><div class="profile"><div class="who"><span class="mono">${MARK("#eef2fb")}</span><div><b>${f.role}</b><span>${f.line}</span></div></div><dl class="facts">${f.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl></div></div>
+  <div class="r"><div class="profile"><div class="who"><span class="mono">${MARK("#eef2fb")}</span><div><b>${f.name}</b><span>${f.role}</span><span>${f.line}</span></div></div><dl class="facts">${f.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl></div></div>
 </div></section>
 <div class="wrap">
   <section class="detail" aria-labelledby="h-mission"><header><span class="num">${ko ? "미션" : "Mission"}</span><h2 class="h2" id="h-mission">${ko ? "복잡한 업무를 더 명확하고 통제 가능한 시스템으로 바꿉니다." : "Turn complex work into clearer, controllable systems."}</h2></header>
@@ -445,6 +446,6 @@ written.push(out("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 ${smEntries.join("\n")}
 </urlset>
 `));
-written.push(out("robots.txt", `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /studio/\nDisallow: /console/\n\nSitemap: ${ORG.url}/sitemap.xml\n`));
+written.push(out("robots.txt", `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /studio/\nDisallow: /console/\n\n# AI 검색·답변 엔진 — 공개 페이지만 허용\nUser-agent: GPTBot\nUser-agent: OAI-SearchBot\nUser-agent: ChatGPT-User\nUser-agent: PerplexityBot\nUser-agent: ClaudeBot\nAllow: /\nDisallow: /api/\n\nSitemap: ${ORG.url}/sitemap.xml\n`));
 if (process.argv.includes("--list")) console.log(written.join("\n"));
 export { pages, written };
