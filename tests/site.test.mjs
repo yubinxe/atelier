@@ -6,6 +6,7 @@ import { pages } from "../site/build.mjs"; // 불러오면 public/ 을 다시 �
 
 const P = (r) => "public/" + r;
 const PAGES = ["", "services/", "work/", "lab/", "about/", "contact/", "privacy/"];
+const POSTS = ["insights/youth-policy-application-threshold/", "insights/ai-approval-gate-bottleneck/"];
 const files = PAGES.flatMap((p) => [p + "index.html", "en/" + p + "index.html"]);
 
 test("기업 사이트: 모든 페이지에 lang·title·설명·h1 하나·canonical, ko/en 짝", () => {
@@ -31,6 +32,13 @@ test("기업 사이트: 내부 링크가 모두 실제 파일로 이어진다", 
     }
   }
   assert.deepEqual(bad, []);
+  for (const p of POSTS) {
+    const h = readFileSync(P(p + "index.html"), "utf8");
+    for (const [, href] of h.matchAll(/href="(\/[^"#?]*)/g)) {
+      if (href.startsWith("/_next/") || href.startsWith("/assets/")) { assert.ok(existsSync(P(href.slice(1))), p + " → " + href); continue; }
+      assert.ok(existsSync(P(href.endsWith("/") ? href.slice(1) + "index.html" : href.slice(1))), p + " → " + href);
+    }
+  }
 });
 
 test("기업 사이트: 확인되지 않은 실적·가격·후기 표현이 없다", () => {
@@ -63,11 +71,31 @@ test("상담 문의: 검증·스팸 차단·중복 방지", async () => {
   const miss = await store(v.row, {}, async () => new Response('{"code":"PGRST205"}', { status: 404 })); assert.equal(miss.saved, false); assert.equal(miss.missingTable, true);
 });
 
-test("v2: 홈 구성(히어로 흐름도·비교·방법론·실제 시연), 인사이트는 글이 없으면 noindex·사이트맵 제외", () => {
+test("v2: 홈 구성(히어로 흐름도·비교·방법론·실제 시연), 인사이트는 글 발행 시 색인·미발행 언어는 noindex", () => {
   const h = readFileSync(P("index.html"), "utf8");
   for (const hook of ["data-flow", "data-ba", "data-method", "data-demo", "업무를 다시 설계하고", "기획한 사람이 만들고"]) assert.ok(h.includes(hook), hook);
   assert.match(h, /시뮬레이션 · 가상 데이터/);
-  assert.match(readFileSync(P("insights/index.html"), "utf8"), /noindex/);
-  assert.doesNotMatch(readFileSync(P("sitemap.xml"), "utf8"), /insights/);
+  assert.doesNotMatch(readFileSync(P("insights/index.html"), "utf8"), /noindex/);
+  assert.match(readFileSync(P("en/insights/index.html"), "utf8"), /noindex/);
+  const sm = readFileSync(P("sitemap.xml"), "utf8");
+  assert.match(sm, /\/insights\//);
+  assert.doesNotMatch(sm, /\/en\/insights\//);
+  for (const p of POSTS) assert.match(sm, new RegExp("/" + p));
   assert.match(readFileSync(P("about/index.html"), "utf8"), /그 법무법인은 아뜰리에 AX의 고객이나 협력 기관이 아닙니다/);
+});
+
+test("인사이트 글: 제목·canonical·발행일·저자 표기, 미확인 수치 없음, 영문판 없으면 언어 전환은 목록으로", () => {
+  for (const p of POSTS) {
+    const h = readFileSync(P(p + "index.html"), "utf8");
+    assert.equal((h.match(/<h1[ >]/g) || []).length, 1, p + " h1");
+    assert.match(h, new RegExp(`<link rel="canonical" href="https://atelier-ax.vercel.app/${p}">`), p);
+    assert.match(h, /<title>[^<]{4,} — 아뜰리에 AX<\/title>/, p);
+    assert.match(h, /<meta name="description" content="[^"]{20,}">/, p);
+    assert.match(h, /<p class="meta">2026-12-12 · 김유빈/, p);
+    assert.doesNotMatch(h, /경국/, p);
+    assert.match(h, /href="\/en\/insights\/"/, p);
+    assert.doesNotMatch(h, /undefined|\[object Object\]|NaN/, p);
+  }
+  assert.match(readFileSync(P(POSTS[1] + "index.html"), "utf8"), /법무법인/, POSTS[1]);
+  assert.doesNotMatch(readFileSync(P(POSTS[0] + "index.html"), "utf8"), /법무법인/, POSTS[0]);
 });
