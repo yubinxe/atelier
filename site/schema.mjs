@@ -15,9 +15,10 @@ export const PERSON = {
     "https://yubinxe.github.io/Portfolio/",
   ],
 };
-const ID = { org: ORG.url + "/#org", person: ORG.url + "/#founder", site: ORG.url + "/#website" };
+export const ID = { org: ORG.url + "/#org", person: ORG.url + "/#founder", site: ORG.url + "/#website" };
+const personUrl = (lang) => ORG.url + path(lang, "about");
 
-export function ldJson(lang, page) {
+export function ldJson(lang, page, extra = []) {
   const ko = lang === "ko";
   const org = {
     "@type": "ProfessionalService", "@id": ID.org, name: ORG.nameEn, alternateName: ORG.nameKo, url: ORG.url,
@@ -34,7 +35,7 @@ export function ldJson(lang, page) {
   const person = {
     "@type": "Person", "@id": ID.person, name: PERSON.nameKo, alternateName: [PERSON.nameEn, PERSON.altName],
     jobTitle: ko ? "대표" : "Founder", worksFor: { "@id": ID.org },
-    url: ORG.url + (ko ? "/about/" : "/en/about/"),
+    url: personUrl(lang),
     description: ko
       ? "아뜰리에 AX 대표. 업무 진단부터 설계·개발·운영 인수인계까지 직접 수행하며, 법무법인 실무 경험을 바탕으로 법률·부동산·공공 업무의 AI 전환을 다룹니다."
       : "Founder of Atelier AX, handling diagnosis, design, engineering and operational hand-over personally, with a background in legal practice and a focus on AI transformation in legal, real-estate and public-sector work.",
@@ -55,5 +56,41 @@ export function ldJson(lang, page) {
       { "@type": "ListItem", position: 2, name: page, item: ORG.url + path(lang, page) },
     ],
   });
+  graph.push(...extra);
   return `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": graph })}</script>`;
+}
+
+// 인사이트 글 한 편 — 글 자체를 지목하는 BlogPosting.
+// author·publisher 를 @id 참조만 두면 같은 문서 안에 정의가 없을 때 풀리지 않으므로, 글 페이지 안에서 이름·url 을 함께 적는다.
+export function articleLd(p) {
+  const url = ORG.url + path(p.lang, "insights/" + p.slug);
+  return {
+    "@type": "BlogPosting", "@id": url + "#article",
+    headline: p.title, alternativeHeadline: p.subtitle,
+    description: p.summary.slice(0, 150),
+    datePublished: p.date, dateModified: p.date,
+    inLanguage: p.lang, articleSection: p.topic, keywords: [p.topic, "AX", "AI 전환"],
+    url, mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    image: [ORG.url + "/assets/og.png"],
+    author: {
+      "@type": "Person", "@id": ID.person, name: PERSON.nameKo,
+      alternateName: [PERSON.nameEn, PERSON.altName], url: personUrl(p.lang),
+    },
+    publisher: {
+      "@type": "ProfessionalService", "@id": ID.org, name: ORG.nameEn, alternateName: ORG.nameKo, url: ORG.url,
+      logo: { "@type": "ImageObject", url: ORG.url + "/assets/mark.svg" },
+    },
+    isPartOf: { "@id": ID.site },
+  };
+}
+
+// 인사이트 목록 — 어떤 글이 이 블로그에 실렸는지 한 번에 알린다(글 목록 페이지에만 붙는다).
+export function blogLd(lang, posts) {
+  const url = ORG.url + path(lang, "insights");
+  return {
+    "@type": "Blog", "@id": url + "#blog", url,
+    name: lang === "ko" ? ORG.nameKo + " 인사이트" : ORG.nameEn + " Insights",
+    inLanguage: lang, publisher: { "@id": ID.org }, isPartOf: { "@id": ID.site },
+    blogPost: posts.map((p) => ({ "@type": "BlogPosting", "@id": ORG.url + path(p.lang, "insights/" + p.slug) + "#article", headline: p.title, datePublished: p.date })),
+  };
 }

@@ -99,3 +99,34 @@ test("인사이트 글: 제목·canonical·발행일·저자 표기, 미확인 �
   assert.match(readFileSync(P(POSTS[1] + "index.html"), "utf8"), /법무법인/, POSTS[1]);
   assert.doesNotMatch(readFileSync(P(POSTS[0] + "index.html"), "utf8"), /법무법인/, POSTS[0]);
 });
+
+test("인사이트 글: BlogPosting 구조화 데이터·og:article·단일언어 hreflang, 목록은 Blog", () => {
+  const ld = (h) => JSON.parse(h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"];
+  for (const p of POSTS) {
+    const h = readFileSync(P(p + "index.html"), "utf8"), graph = ld(h);
+    const art = graph.find((n) => n["@type"] === "BlogPosting");
+    assert.ok(art, p + " BlogPosting");
+    assert.equal(art.headline, h.match(/<h1 class="display">([^<]+)<\/h1>/)[1], p + " headline=h1");
+    assert.match(art.datePublished, /^\d{4}-\d{2}-\d{2}$/, p + " datePublished");
+    assert.equal(art.inLanguage, "ko", p);
+    assert.equal(art.author["@type"], "Person", p + " author");
+    assert.equal(art.author.name, "김유빈", p + " author name");
+    assert.equal(art.publisher["@id"], "https://atelier-ax.vercel.app/#org", p + " publisher");
+    assert.equal(art.mainEntityOfPage["@id"], "https://atelier-ax.vercel.app/" + p, p + " mainEntityOfPage");
+    assert.deepEqual(art.image, ["https://atelier-ax.vercel.app/assets/og.png"], p + " image");
+    assert.match(h, /<meta property="og:type" content="article">/, p);
+    assert.match(h, /<meta property="article:published_time" content="\d{4}-\d{2}-\d{2}">/, p);
+    assert.match(h, /<meta property="article:author" content="김유빈">/, p);
+    // 영문판이 없는 글은 목록 주소를 다른 언어판으로 걸지 않는다
+    assert.doesNotMatch(h, /<link rel="alternate" hreflang="en"/, p + " alternate hreflang en");
+    assert.match(h, new RegExp(`<link rel="alternate" hreflang="x-default" href="https://atelier-ax.vercel.app/${p}">`), p + " x-default self");
+  }
+  const idx = readFileSync(P("insights/index.html"), "utf8"), blog = ld(idx).find((n) => n["@type"] === "Blog");
+  assert.ok(blog, "insights Blog");
+  assert.equal(blog.blogPost.length, POSTS.length);
+  for (const p of POSTS) assert.ok(blog.blogPost.some((b) => b["@id"] === "https://atelier-ax.vercel.app/" + p + "#article"), p + " in Blog");
+  const sm = readFileSync(P("sitemap.xml"), "utf8");
+  for (const p of POSTS) assert.match(sm, new RegExp(`<loc>https://atelier-ax.vercel.app/${p}</loc><lastmod>\\d{4}-\\d{2}-\\d{2}</lastmod>`), p + " lastmod");
+  // 다른 지면은 여전히 ko/en 짝을 밝힌다
+  assert.match(readFileSync(P("services/index.html"), "utf8"), /hreflang="en" href="https:\/\/atelier-ax.vercel.app\/en\/services\/"/);
+});
