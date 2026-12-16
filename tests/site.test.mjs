@@ -6,7 +6,8 @@ import { pages } from "../site/build.mjs"; // 불러오면 public/ 을 다시 �
 
 const P = (r) => "public/" + r;
 const PAGES = ["", "services/", "work/", "lab/", "about/", "contact/", "privacy/"];
-const POSTS = ["insights/youth-policy-application-threshold/", "insights/ai-approval-gate-bottleneck/"];
+const POSTS = ["insights/youth-policy-application-threshold/", "insights/ai-approval-gate-bottleneck/", "insights/youth-housing-eligibility-verdict/"];
+const LEGAL_POST = "insights/ai-approval-gate-bottleneck/"; // 전 직장을 '법무법인'으로만 쓰는 글
 const files = PAGES.flatMap((p) => [p + "index.html", "en/" + p + "index.html"]);
 
 test("기업 사이트: 모든 페이지에 lang·title·설명·h1 하나·canonical, ko/en 짝", () => {
@@ -91,13 +92,13 @@ test("인사이트 글: 제목·canonical·발행일·저자 표기, 미확인 �
     assert.match(h, new RegExp(`<link rel="canonical" href="https://atelier-ax.vercel.app/${p}">`), p);
     assert.match(h, /<title>[^<]{4,} — 아뜰리에 AX<\/title>/, p);
     assert.match(h, /<meta name="description" content="[^"]{20,}">/, p);
-    assert.match(h, /<p class="meta">2026-12-12 · 김유빈/, p);
+    assert.match(h, /<p class="meta">2026-12-\d{2} · 김유빈/, p);
     assert.doesNotMatch(h, /경국/, p);
     assert.match(h, /href="\/en\/insights\/"/, p);
     assert.doesNotMatch(h, /undefined|\[object Object\]|NaN/, p);
   }
-  assert.match(readFileSync(P(POSTS[1] + "index.html"), "utf8"), /법무법인/, POSTS[1]);
-  assert.doesNotMatch(readFileSync(P(POSTS[0] + "index.html"), "utf8"), /법무법인/, POSTS[0]);
+  assert.match(readFileSync(P(LEGAL_POST + "index.html"), "utf8"), /법무법인/, LEGAL_POST);
+  for (const p of POSTS.filter((x) => x !== LEGAL_POST)) assert.doesNotMatch(readFileSync(P(p + "index.html"), "utf8"), /법무법인|경국/, p);
 });
 
 test("인사이트 글: BlogPosting 구조화 데이터·og:article·단일언어 hreflang, 목록은 Blog", () => {
