@@ -122,6 +122,9 @@ test("인사이트 글: BlogPosting 구조화 데이터·og:article·단일언�
     assert.match(h, new RegExp(`<link rel="alternate" hreflang="x-default" href="https://atelier-ax.vercel.app/${p}">`), p + " x-default self");
   }
   const idx = readFileSync(P("insights/index.html"), "utf8"), blog = ld(idx).find((n) => n["@type"] === "Blog");
+  // 영문 인사이트 목록은 발행 글이 없어 noindex — ko 목록이 그 주소를 대체 언어(hreflang)로 걸지 않는다
+  assert.doesNotMatch(idx, /<link rel="alternate" hreflang="en"/, "insights ko → en alternate");
+  assert.match(idx, /<link rel="alternate" hreflang="x-default" href="https:\/\/atelier-ax\.vercel\.app\/insights\/">/);
   assert.ok(blog, "insights Blog");
   assert.equal(blog.blogPost.length, POSTS.length);
   for (const p of POSTS) assert.ok(blog.blogPost.some((b) => b["@id"] === "https://atelier-ax.vercel.app/" + p + "#article"), p + " in Blog");

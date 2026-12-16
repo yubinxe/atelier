@@ -357,7 +357,9 @@ pages.about = (lang) => {
 
 pages.insights = (lang) => {
   const ko = lang === "ko", posts = POSTS.filter((p) => p.lang === lang), topics = ko ? TOPICS.k : TOPICS.e;
-  return layout({ lang, page: "insights", title: ko ? "인사이트" : "Insights", noindex: posts.length === 0,
+  // 반대 언어판에 글이 없어 그 목록이 noindex 이면 hreflang 짝으로 걸지 않는다(색인되지 않는 대체 페이지는 무효).
+  const other = lang === "ko" ? "en" : "ko", hasAltInsights = POSTS.some((p) => p.lang === other);
+  return layout({ lang, page: "insights", title: ko ? "인사이트" : "Insights", noindex: posts.length === 0, hasAlt: hasAltInsights,
     extraLd: posts.length ? [blogLd(lang, posts)] : [],
     desc: ko ? "아뜰리에 AX의 인사이트 — AI 전환, 업무 혁신, 제품 엔지니어링에 관한 글." : "Insights from Atelier AX on AI transformation, process innovation and product engineering.",
     body: `<section class="page-head"><div class="wrap"><p class="kicker">${ko ? "인사이트" : "Insights"}</p><h1 class="display">${ko ? "현장에서 정리한 생각을 씁니다." : "Notes written from the work itself."}</h1>
