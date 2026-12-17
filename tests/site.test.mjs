@@ -65,6 +65,7 @@ test("상담 문의: 검증·스팸 차단·중복 방지", async () => {
   assert.equal(validate({ ...ok, consent: false }).field, "consent");
   assert.equal(validate({ ...ok, message: "짧음" }).field, "message");
   assert.equal(validate({ ...ok, service: "hack" }).row.service, "unsure");
+  assert.equal(validate({ ...ok, service: "pr" }).row.service, "pr");
   const calls = [], f = async (url, init) => { calls.push([url, init]); return new Response(null, { status: calls.length === 1 ? 201 : 409 }); };
   assert.deepEqual(await store(v.row, {}, f), { saved: true });
   assert.deepEqual(await store(v.row, {}, f), { saved: true, duplicate: true });

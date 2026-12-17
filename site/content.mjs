@@ -63,6 +63,21 @@ export const SERVICES = [
       out: ["Approval and verification policy", "Execution record structure", "Operating checklist", "A monitoring view"],
       cases: ["A gate that requires human approval before anything is published", "A results table that separates AI judgement from executed checks"],
       start: "We can begin by reviewing the AI and automation you already run." } },
+  { id: "pr", pilot: true, ko: { name: "AI PR 스튜디오" }, en: { name: "AI PR Studio" },
+    k: {
+      short: "회사의 상황·포지션·결에 맞춰 매체별 PR을 설계하고, 에이전트로 운영까지 자동화합니다.",
+      problem: "알릴 소식은 있는데 매체마다 무엇을 어떤 말투로 올려야 할지 정해져 있지 않고, 꾸준히 발행할 사람과 시간이 없습니다.",
+      work: ["상황·포지션·결 진단과 브랜드 보이스 가이드 작성", "매체별 역할 설계(인스타그램·링크드인·블로그·쇼츠·보도자료·뉴스레터 중 2~3개부터)", "소재 수집·기획·작성·검수 에이전트 구축", "사람 승인 단계와 발행·성과 기록"],
+      out: ["브랜드 보이스 가이드", "매체별 콘텐츠 운영 계획", "운영 중인 PR 에이전트 파이프라인", "주간 성과 리포트"],
+      cases: ["대표 인터뷰 한 번을 링크드인 글·블로그 글·뉴스레터로 전개", "제품 업데이트를 쇼츠 대본과 보도자료 초안으로 동시 작성"],
+      start: "파일럿 고객을 모집하고 있습니다. 지금 운영 중인 채널과 알리고 싶은 소식부터 함께 봅니다." },
+    e: {
+      short: "Media-specific PR shaped to your situation, position and voice, run by agents end to end.",
+      problem: "You have news to share, but no agreed voice or plan for each channel, and no one with the time to publish consistently.",
+      work: ["Diagnosis of situation, position and voice, written up as a brand voice guide", "Channel roles across Instagram, LinkedIn, blog, Shorts, press and newsletter, starting with two or three", "Agents for sourcing, planning, writing and review", "A human approval step and a record of every publication and result"],
+      out: ["Brand voice guide", "Channel content plan", "A PR agent pipeline in operation", "Weekly performance report"],
+      cases: ["Turning one founder interview into a LinkedIn post, a blog article and a newsletter", "Writing Shorts scripts and a press release draft from one product update"],
+      start: "We are recruiting pilot clients. We begin with the channels you run today and the news you want to share." } },
 ];
 
 export const METHOD = [
