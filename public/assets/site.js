@@ -5,7 +5,7 @@ const ko = document.documentElement.lang !== "en";
 
 // ── 헤더: 어두운 첫 화면 위에서는 밝은 글자, 내려가면 바탕색 ──
 const top = $("#top"), firstDark = $(".hero, .page-head");
-const darkSecs = $$(".mani, .zp, .room, .finale, .reel, .strip, .sec.dark, .foot");
+const darkSecs = $$(".mani, .zp, .room, .prx, .prx-teaser, .finale, .reel, .strip, .sec.dark, .foot");
 const onScroll = () => {
   if (!top) return; const past = !firstDark || scrollY > firstDark.offsetHeight - 80; top.classList.toggle("on-dark", !past); top.classList.toggle("scrolled", past && scrollY > 8);
   const y = top.offsetHeight / 2; top.classList.toggle("dk", past && darkSecs.some((s) => { const r = s.getBoundingClientRect(); return r.top <= y && r.bottom > y; }));
@@ -337,3 +337,7 @@ if (stack && !reduce) {
   const supd = () => { items.forEach((li, i) => { const nx = items[i + 1]; if (!nx) return; const d = nx.getBoundingClientRect().top - li.getBoundingClientRect().top, h = li.offsetHeight; const c = Math.min(1, Math.max(0, 1 - d / h)); const card = li.firstElementChild; card.style.setProperty("--ss", (1 - c * 0.05).toFixed(4)); card.style.setProperty("--sd", c.toFixed(3)); }); };
   addEventListener("scroll", supd, { passive: true }); addEventListener("resize", supd); supd();
 }
+
+// 상담 양식: ?service= 로 관심 서비스를 미리 고른다
+{ const q = new URLSearchParams(location.search).get("service"), f = document.querySelector("#contact");
+  if (f && q && /^[a-z]{2,20}$/.test(q)) { const r = f.querySelector(`input[name="service"][value="${q}"]`); if (r) r.checked = true; } }

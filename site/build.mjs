@@ -6,7 +6,7 @@ import { ORG, SERVICES, METHOD, WORK, PAINS, BA, DIFF, INDUSTRIES, FOUNDER, FAQ,
 import { ldJson, articleLd, blogLd, PERSON } from "./schema.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, "..", "public");
-const V = "8"; // 정적 자산 캐시 버전
+const V = "9"; // 정적 자산 캐시 버전
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const MARK = (c = "currentColor") => `<svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="6" fill="none" stroke="${c}" stroke-width="1.5"/><path d="M7 21V12a6 6 0 0 1 12 0v9" fill="none" stroke="${c}" stroke-width="1.5"/><path d="M13 6.5V21" stroke="#9dbbff" stroke-width="1.5"/></svg>`;
 const ARR = '<span class="arr" aria-hidden="true">→</span>';
@@ -19,9 +19,9 @@ const ICON = {
 };
 
 const T = {
-  ko: { nav: [["services", "서비스"], ["work", "작업"], ["lab", "랩"], ["insights", "인사이트"], ["about", "회사 소개"]], contact: "상담 신청", other: "EN", otherLabel: "English", skip: "본문으로 건너뛰기", menu: "메뉴",
+  ko: { nav: [["services", "서비스"], ["work", "작업"], ["lab", "랩"], ["insights", "인사이트"], ["about", "회사 소개"], ["pr", "PR 스튜디오"]], contact: "상담 신청", other: "EN", otherLabel: "English", skip: "본문으로 건너뛰기", menu: "메뉴",
     foot: { tag: "업무를 진단하고, AI와 자동화를 결합해 실제로 운영할 수 있는 시스템으로 구현하는 독립 AX 컨설팅 스튜디오.", company: "회사", explore: "살펴보기", legal: "안내", privacy: "개인정보처리방침", biz: `${ORG.nameKo} · 개인사업자 · ${ORG.city.ko}`, demo: "Studio Demo" } },
-  en: { nav: [["services", "Services"], ["work", "Work"], ["lab", "Lab"], ["insights", "Insights"], ["about", "About"]], contact: "Start a conversation", other: "KO", otherLabel: "한국어", skip: "Skip to content", menu: "Menu",
+  en: { nav: [["services", "Services"], ["work", "Work"], ["lab", "Lab"], ["insights", "Insights"], ["about", "About"], ["pr", "PR Studio"]], contact: "Start a conversation", other: "KO", otherLabel: "한국어", skip: "Skip to content", menu: "Menu",
     foot: { tag: "An independent AX consulting studio that diagnoses how work is done and turns it into systems that run, combining AI and automation.", company: "Company", explore: "Explore", legal: "Legal", privacy: "Privacy policy", biz: `${ORG.nameEn} · Sole proprietorship · Seoul, Korea`, demo: "Studio Demo" } },
 };
 const path = (lang, p) => (lang === "en" ? "/en" : "") + (p ? `/${p}/` : "/");
@@ -85,7 +85,7 @@ ${body}
     <nav aria-label="${t.foot.explore}"><b>${t.foot.explore}</b><a href="${path(lang, "services")}">${t.nav[0][1]}</a><a href="${path(lang, "work")}">${t.nav[1][1]}</a><a href="${path(lang, "lab")}">${t.nav[2][1]}</a><a href="${path(lang, "insights")}">${t.nav[3][1]}</a><a href="/studio/">${t.foot.demo}</a></nav>
     <nav aria-label="${t.foot.legal}"><b>${t.foot.legal}</b><a href="${path(lang, "privacy")}">${t.foot.privacy}</a><a href="${path(other, altPage)}" hreflang="${other}" lang="${other}">${t.otherLabel}</a></nav>
   </div>
-  <div class="legal"><span>${t.foot.biz}</span><span>© ${ORG.founded} Atelier AX</span></div>
+  <div class="legal"><span>${t.foot.biz}</span><span><a href="mailto:${ORG.email}">${ORG.email}</a></span><span>© ${ORG.founded} Atelier AX</span></div>
 </div></footer>
 <script src="/assets/site.js?v=${V}" type="module"></script>
 </body>
@@ -252,6 +252,13 @@ pages.home = (lang) => {
   <ul class="room-notes wrap" aria-label="${ko ? "작업실에서 할 수 있는 것" : "In the room"}">${(ko ? [["따라가기", "AI 하나를 눌러 카메라로 따라갑니다"], ["시점", "전경 · 책상 · 창가 · 위에서"], ["사고 넣기", "실패와 복구를 직접 일으켜 봅니다"]] : [["Follow", "tap an AI and the camera follows it"], ["Views", "overview · desk · window · top"], ["Inject a fault", "trigger a failure and watch the recovery"]]).map(([b, t]) => `<li><b>${b}</b><span>${t}</span></li>`).join("")}</ul>
 </div></section>
 
+<section class="prx-teaser" aria-labelledby="h-prx"><div class="grain" aria-hidden="true"></div><div class="wrap">
+  <div><p class="kicker">${ko ? "신규 · AI PR 스튜디오" : "New · AI PR Studio"}</p><h2 class="h2" id="h-prx" data-reveal>${ko ? "하나의 소식이,<br>여섯 개의 장면이 되기까지." : "One piece of news.<br>Six scenes."}</h2>
+    <p class="body" data-reveal>${ko ? "회사의 상황 · 포지션 · 결을 먼저 진단하고, 인스타그램 · 링크드인 · 쇼츠 · 보도자료 · 뉴스레터 · 블로그에 맞게 바꿉니다. 에이전트가 쓰고, 사람은 승인만 합니다." : "We diagnose your situation, position and voice, then shape one story for Instagram, LinkedIn, Shorts, press, newsletter and blog. Agents write; people approve."}</p>
+    <div class="ctas" data-reveal><a class="btn" href="${path(lang, "pr")}" data-magnet>${ko ? "라이브 시연 보기" : "See the demo"} ${ARR}</a><a class="btn ghost" href="${path(lang, "contact")}?service=pr">${ko ? "파일럿 신청" : "Apply for the pilot"}</a></div></div>
+  <div class="prx-hero-reel" data-reveal><div class="prx-screen"><video class="prx-video" autoplay muted loop playsinline preload="metadata" poster="/assets/pr-demo.webp" aria-label="${ko ? "AI PR 스튜디오 시연 녹화 영상" : "Recording of the AI PR Studio demo"}"><source src="/assets/pr-demo.webm" type="video/webm"></video></div><p class="prx-tag">${ko ? "시연 녹화 · 브라우저에서 생성한 가상 문안" : "Demo recording · synthetic copy generated in the browser"}</p></div>
+</div></section>
+
 <section class="sec" aria-labelledby="h-ind"><div class="wrap">
   ${head(ko ? "적용 분야" : "Where it applies", ko ? "문서와 규칙이 많은 업무에서 특히 효과가 큽니다" : "Most valuable where documents and rules pile up", "h-ind")}
   <div class="ind">${INDUSTRIES.map((x) => { const [h, b, ex] = ko ? x.k : x.e; return `<div class="tile" data-reveal><h3 class="h3">${h}</h3><p>${b}</p><div class="ex">${ex.map((e) => `<span>${e}</span>`).join("")}</div></div>`; }).join("")}</div>
@@ -289,6 +296,75 @@ pages.services = (lang) => {
   return `<section class="detail" id="${s.id}" aria-labelledby="h-${s.id}"><header><span class="num">0${i + 1}</span>${s.pilot ? `<span class="pilot">${ko ? "신규 · 파일럿 모집" : "New · pilot"}</span>` : ""}<h2 class="h2" id="h-${s.id}">${svcName(s, lang)}</h2>${ko ? `<span class="meta">${s.en.name}</span>` : ""}<p class="meta" style="margin-top:14px">${c.short}</p></header>
   <div class="content"><dl class="facts"><div><dt>${L[0]}</dt><dd>${c.problem}</dd></div><div><dt>${L[1]}</dt><dd>${list(c.work)}</dd></div><div><dt>${L[2]}</dt><dd>${list(c.out)}</dd></div><div><dt>${L[3]}</dt><dd>${list(c.cases)}</dd></div><div><dt>${L[4]}</dt><dd>${c.start} <a href="${path(lang, "contact")}">${ko ? "상담 신청" : "Get in touch"} →</a></dd></div></dl></div></section>`; }).join("")}</div>
 <section class="sec" style="padding-top:0"><div class="wrap"><div class="band"><div><h2 class="h2">${ko ? "어느 서비스에서 시작할지 몰라도 괜찮습니다." : "Not sure where to start? That is fine."}</h2><p>${ko ? "업무 이야기를 들려주시면 맞는 출발점을 함께 정합니다." : "Tell us about the work and we will find the right starting point together."}</p></div><a class="btn light" href="${path(lang, "contact")}">${ko ? "상담 신청하기" : "Start a conversation"} ${ARR}</a></div></div></section>` });
+};
+
+// AI PR 스튜디오 — 라이브 시연(브라우저 안의 예시 생성, 실제 AI 호출 없음)
+pages.pr = (lang) => {
+  const ko = lang === "ko";
+  const vid = `<video class="prx-video" autoplay muted loop playsinline preload="metadata" poster="/assets/pr-demo.webp" aria-label="${ko ? "AI PR 스튜디오 시연 녹화 영상" : "Recording of the AI PR Studio demo"}"><source src="/assets/pr-demo.webm" type="video/webm"></video>`;
+  if (!ko) return layout({ lang, page: "pr", title: "AI PR Studio",
+    desc: "AI PR Studio by Atelier AX: media-specific PR shaped to your situation, position and voice, run by agents with a human approval step.",
+    body: `<section class="page-head prx-head"><div class="wrap"><p class="kicker">AI PR Studio · new · recruiting pilots</p><h1 class="display">One piece of news.<br><span class="grad">Six scenes.</span></h1>
+  <p class="lede">We diagnose your situation, position and voice, design a role for each channel, and build agents that source, plan, write and review — with one human approval before anything is published.</p>
+  <div class="ctas"><a class="btn" href="/pr/">Open the live demo (Korean)</a><a class="btn ghost" href="${path(lang, "contact")}?service=pr">Apply for the pilot</a></div></div></section>
+<section class="sec dark"><div class="wrap"><div class="prx-reel">${vid}<p class="prx-tag">Screen recording of the demo · generated in the browser, no real AI calls</p></div></div></section>` });
+  return layout({ lang, page: "pr", title: "AI PR 스튜디오 — 라이브 시연",
+    desc: "아뜰리에 AX의 AI PR 스튜디오. 회사의 상황·포지션·결을 진단하고, 하나의 소식을 매체별 콘텐츠로 바꾸는 과정을 직접 시연해 보세요.",
+    body: `
+<section class="hero cine prx-hero" data-cine><div class="grain" aria-hidden="true"></div><span class="lb t" aria-hidden="true"></span><span class="lb b" aria-hidden="true"></span>
+  <div class="wrap"><div>
+    <p class="kicker">AI PR 스튜디오 · 신규 · 파일럿 모집</p>
+    <h1 class="display"><span class="ln"><span>하나의 소식이,</span></span><span class="ln"><span class="grad">여섯 개의 장면이 되기까지.</span></span></h1>
+    <p class="lede">회사의 상황 · 포지션 · 결을 먼저 읽고, 매체마다 다른 모양으로 바꿉니다. 아래에서 소식을 고르고 말투를 정한 뒤, 에이전트가 일하는 장면을 직접 보세요.</p>
+    <div class="ctas"><a class="btn" href="#demo" data-magnet>시연 시작 ${ARR}</a><a class="btn ghost" href="#pilot">파일럿 모집 안내</a></div>
+  </div>
+  <div class="prx-hero-reel"><div class="prx-screen">${vid}</div><p class="prx-tag">시연 녹화 · 가상 문안</p></div></div>
+</section>
+
+<section class="prx" id="demo" data-prx aria-labelledby="h-demo"><div class="wrap">
+  <div class="prx-headrow"><div><p class="kicker">라이브 시연</p><h2 class="h2" id="h-demo">소식을 고르고, 결을 정하고, 실행하세요.</h2></div><p class="prx-honest">시연 · 실제 AI 호출 없이 이 브라우저 안에서 규칙으로 만드는 예시 문안입니다.</p></div>
+  <div class="prx-grid">
+    <form class="prx-panel" data-prx-form onsubmit="return false">
+      <fieldset><legend>1 · 알릴 소식</legend>
+        <div class="prx-chips" role="radiogroup" aria-label="예시 소식">
+          <button type="button" role="radio" aria-checked="true" data-topic="launch">신규 서비스 출시</button>
+          <button type="button" role="radio" aria-checked="false" data-topic="pilot">파일럿 고객 모집</button>
+          <button type="button" role="radio" aria-checked="false" data-topic="column">대표 칼럼</button>
+        </div>
+        <label class="prx-f"><span>회사명</span><input name="brand" value="아뜰리에 AX" maxlength="30"></label>
+        <label class="prx-f"><span>제목</span><input name="title" maxlength="40"></label>
+        <label class="prx-f"><span>핵심 내용 세 가지 (줄마다 하나)</span><textarea name="points" rows="3" maxlength="240"></textarea></label>
+      </fieldset>
+      <fieldset><legend>2 · 결</legend>
+        <label class="prx-r"><span>격식</span><input type="range" name="casual" min="0" max="100" value="30"><span>친근</span></label>
+        <label class="prx-r"><span>간결</span><input type="range" name="story" min="0" max="100" value="45"><span>서사</span></label>
+        <label class="prx-r"><span>절제</span><input type="range" name="bold" min="0" max="100" value="40"><span>과감</span></label>
+      </fieldset>
+      <fieldset><legend>3 · 매체</legend>
+        <div class="prx-media">${[["ig", "인스타그램"], ["li", "링크드인"], ["sh", "쇼츠"], ["pr", "보도자료"], ["nl", "뉴스레터"], ["bl", "블로그"]].map(([k, n]) => `<label><input type="checkbox" name="m" value="${k}" checked><span>${n}</span></label>`).join("")}</div>
+      </fieldset>
+      <button type="button" class="btn prx-run" data-prx-run>에이전트 실행 ${ARR}</button>
+    </form>
+    <div class="prx-stage" aria-live="polite">
+      <ol class="prx-pipe" data-prx-pipe>${["소재 수집", "기획", "작성 · 변환", "검수", "사람 승인", "게시 · 성과"].map((s, i) => `<li data-i="${i}"><b>${String(i + 1).padStart(2, "0")}</b><span>${s}</span></li>`).join("")}</ol>
+      <ol class="prx-log" data-prx-log><li class="idle">왼쪽에서 소식과 결을 정한 뒤 ‘에이전트 실행’을 누르세요.</li></ol>
+      <div class="prx-out" data-prx-out></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec dark prx-why" aria-labelledby="h-why"><div class="wrap">
+  ${head("왜 다른가", "도구가 아니라, 회사의 목소리를 먼저 만듭니다", "h-why", "같은 소식이라도 회사의 상황과 포지션, 추구하는 결에 따라 전혀 다르게 말해야 합니다. 아뜰리에 AX는 그 기준을 문서로 만들고, 에이전트가 그 기준대로 일하게 합니다.")}
+  <ol class="prx-steps">${[["상황 · 포지션 · 결 진단", "사업 단계와 목표, 경쟁 속 위치, 말투와 금기어를 인터뷰와 자료로 정리합니다.", "브랜드 보이스 가이드"], ["매체별 역할 설계", "모든 매체가 아니라, 지금 필요한 두세 개 매체의 역할과 형식을 정합니다.", "매체 운영 계획"], ["에이전트 구축", "소재 수집 · 기획 · 작성 · 검수 에이전트를 고객 계정과 승인 흐름에 맞춰 설치합니다.", "운영 중인 파이프라인"], ["운영과 개선", "사람이 승인하고, 성과를 매주 보며 가이드와 매체 조합을 고칩니다.", "주간 성과 리포트"]].map(([h, b, o], i) => `<li data-reveal><span class="num">0${i + 1}</span><h3 class="h3">${h}</h3><p>${b}</p><span class="out">${o}</span></li>`).join("")}</ol>
+</div></section>
+
+<section class="sec" id="pilot" aria-labelledby="h-pilot"><div class="wrap prx-pilot">
+  <div><p class="kicker">파일럿 모집</p><h2 class="h2" id="h-pilot">첫 파일럿 고객 3곳을 모집합니다</h2>
+    <p class="body" style="margin-top:20px">소식은 있는데 꾸준히 알릴 사람과 시간이 부족한 작은 회사, 청년 창업 기업, 전문 사무소를 찾습니다. 파일럿 결과는 고객이 동의한 범위에서만 사례로 공개합니다.</p>
+    <div class="ctas"><a class="btn" href="${path(lang, "contact")}?service=pr" data-magnet>파일럿 신청 ${ARR}</a><a class="btn ghost" href="mailto:${ORG.email}?subject=${encodeURIComponent("AI PR 스튜디오 파일럿 문의")}">${ORG.email}</a></div></div>
+  <dl class="facts">${[["모집", "3곳 · 선착순이 아니라 업무 적합도로 선정"], ["기간", "약 8주 · 진단 2주, 구축 2주, 운영 4주"], ["포함", "브랜드 보이스 진단, 매체 2~3개 설계, 에이전트 구축, 4주 운영과 주간 리포트"], ["조건", "결과를 익명 또는 실명 사례로 공개하는 데 동의(범위는 협의)"], ["비용", "첫 상담 후 범위에 맞춰 개별 안내"], ["원칙", "공식 API가 허용하는 매체만 자동 게시 · 고객 계정 비밀번호는 받지 않음 · 광고 표기와 AI 생성물 표시 준수"]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+</div></section>
+<script src="/assets/pr.js?v=${V}" type="module"></script>` });
 };
 
 pages.work = (lang) => {
@@ -404,7 +480,7 @@ pages.contact = (lang) => {
     <label class="consent"><input type="checkbox" name="consent" id="f-consent" required><span>${ko ? "위 개인정보 수집·이용에 동의합니다." : "I agree to the collection and use of my personal data as described."}</span></label><p class="err" id="e-consent" style="grid-column:1/-1;margin-top:-14px"></p>
     <div class="submit-row"><button class="btn" type="submit" id="f-submit">${ko ? "문의 보내기" : "Send enquiry"} ${ARR}</button><p class="result" id="f-result" role="status" aria-live="polite"></p></div>
   </form>
-  <aside class="cside"><dl class="facts"><div><dt>${ko ? "회신" : "Reply"}</dt><dd>${ko ? "내용을 확인한 뒤 남겨 주신 이메일로 대표가 직접 회신드립니다." : "The founder replies personally to the email you provide."}</dd></div><div><dt>${ko ? "언어" : "Languages"}</dt><dd>${ko ? "한국어, 영어" : "Korean, English"}</dd></div><div><dt>${ko ? "소재지" : "Location"}</dt><dd>${ko ? "서울" : "Seoul, Korea"}</dd></div></dl>
+  <aside class="cside"><dl class="facts"><div><dt>${ko ? "이메일" : "Email"}</dt><dd><a href="mailto:${ORG.email}">${ORG.email}</a></dd></div><div><dt>${ko ? "회신" : "Reply"}</dt><dd>${ko ? "내용을 확인한 뒤 남겨 주신 이메일로 대표가 직접 회신드립니다." : "The founder replies personally to the email you provide."}</dd></div><div><dt>${ko ? "언어" : "Languages"}</dt><dd>${ko ? "한국어, 영어" : "Korean, English"}</dd></div><div><dt>${ko ? "소재지" : "Location"}</dt><dd>${ko ? "서울" : "Seoul, Korea"}</dd></div></dl>
     <p class="note">${ko ? "기밀 자료나 고객 개인정보는 첫 문의에 포함하지 마세요." : "Please keep confidential documents and customers' personal data out of a first enquiry."}</p></aside>
 </div></section>
 <section class="sec white" aria-labelledby="h-faq"><div class="wrap split"><div style="grid-column:1/5"><p class="kicker">FAQ</p><h2 class="h2" id="h-faq">${ko ? "상담 전에 자주 묻는 것" : "Before we talk"}</h2></div>
@@ -451,7 +527,7 @@ for (const lang of ["ko", "en"]) for (const [name, fn] of Object.entries(pages))
 written.push(out("404.html", nf));
 for (const post of POSTS) written.push(out(`${post.lang === "en" ? "en/" : ""}insights/${post.slug}/index.html`, postPage(post)));
 written.push(out("assets/site.css", "/* fonts: Pretendard Variable · JetBrains Mono (Latin) — files under /_next/static/media */\n" + readFileSync(join(HERE, "fonts.css.part"), "utf8") + "\n" + readFileSync(join(HERE, "style.css"), "utf8")));
-const urls = ["", "services", "work", "lab", "about", "contact", "privacy"];
+const urls = ["", "services", "pr", "work", "lab", "about", "contact", "privacy"];
 const hasPosts = { ko: POSTS.some((p) => p.lang === "ko"), en: POSTS.some((p) => p.lang === "en") };
 const pair = (u, l) => `<url><loc>${ORG.url + path(l, u)}</loc><xhtml:link rel="alternate" hreflang="${l}" href="${ORG.url + path(l, u)}"/></url>`;
 const smEntries = urls.flatMap((u) => [pair(u, "ko"), pair(u, "en")])
