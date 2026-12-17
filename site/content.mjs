@@ -1,6 +1,6 @@
 // Atelier AX — 기업 사이트 문안(ko/en). 확인된 사실만 쓴다: 실적·고객·인원·가격·자격·수상은 넣지 않는다.
 
-export const ORG = { nameKo: "아뜰리에 AX", nameEn: "Atelier AX", city: { ko: "서울", en: "Seoul" }, founded: 2026, url: "https://atelier-ax.vercel.app" };
+export const ORG = { nameKo: "아뜰리에 AX", nameEn: "Atelier AX", city: { ko: "서울", en: "Seoul" }, founded: 2026, email: "yubin120866@gmail.com", url: "https://atelier-ax.vercel.app" };
 
 export const SERVICES = [
   { id: "strategy", ko: { name: "AX 전략·업무 진단", en: "AX Strategy & Process Intelligence" }, en: { name: "AX Strategy & Process Intelligence" },

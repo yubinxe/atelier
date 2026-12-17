@@ -5,7 +5,7 @@ import { validate, store } from "../api/_lib/contact.js";
 import { pages } from "../site/build.mjs"; // 불러오면 public/ 을 다시 쓴다 — 커밋된 결과와 같아야 한다
 
 const P = (r) => "public/" + r;
-const PAGES = ["", "services/", "work/", "lab/", "about/", "contact/", "privacy/"];
+const PAGES = ["", "services/", "pr/", "work/", "lab/", "about/", "contact/", "privacy/"];
 const POSTS = ["insights/youth-policy-application-threshold/", "insights/ai-approval-gate-bottleneck/", "insights/youth-housing-eligibility-verdict/", "insights/dawn-bus-two-seouls/", "insights/four-am-timetable/", "insights/rule-gap-stopping-points/"];
 const LEGAL_POST = "insights/ai-approval-gate-bottleneck/"; // 전 직장을 '법무법인'으로만 쓰는 글
 const files = PAGES.flatMap((p) => [p + "index.html", "en/" + p + "index.html"]);
