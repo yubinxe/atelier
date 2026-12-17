@@ -300,7 +300,7 @@ pages.work = (lang) => {
 <section class="sec" style="padding-top:clamp(48px,6vw,80px)"><div class="wrap">
   <p class="meta" style="margin:0 0 18px">${ko ? "상태" : "Status"} — ${Object.entries(S).map(([k, v]) => `<span class="status ${k}" style="margin-right:16px">${v}</span>`).join("")}</p>
   <ul class="work">${WORK.map((w) => { const c = ko ? w.ko : w.en; return `<li id="${w.id}" data-reveal><div class="tag"><span class="status ${w.status}">${c.status}</span><span class="meta" style="display:block;margin-top:6px">${c.kind}</span></div><h2 class="h3">${c.name}</h2>
-    <div class="desc"><p>${c.desc}</p>${c.stack ? `<span class="meta">${c.stack}</span>` : ""}</div>${w.href ? `<a class="link" href="${w.href}"${w.ext ? ' rel="noopener" target="_blank"' : ""}>${c.link} ${w.ext ? "↗" : "→"}</a>` : '<span class="link meta">—</span>'}</li>`; }).join("")}</ul>
+    <div class="desc"><p>${c.desc}</p>${c.stack ? `<span class="meta">${c.stack}</span>` : ""}</div>${w.href ? `<a class="link" href="${w.href}"${w.ext ? ' rel="noopener" target="_blank"' : ""}>${c.link} ${w.ext ? "↗" : "→"}</a>` : '<span class="link meta">—</span>'}${w.alt ? `<a class="link alt" style="margin-left:16px;font-size:14px;font-weight:500" href="${w.alt.href}" rel="noopener" target="_blank">${(ko ? w.alt.ko : w.alt.en)} ↗</a>` : ""}</li>`; }).join("")}</ul>
   <p class="note">${ko ? "‘대표 개인 프로젝트’는 대표가 개인적으로 만든 작업으로, 아뜰리에 AX의 고객 실적이 아닙니다." : "‘Founder’s personal project’ marks work the founder built personally; it is not client work of Atelier AX."}</p>
 </div></section>` });
 };
