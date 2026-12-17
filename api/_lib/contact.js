@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 
 export const SUPA_URL = "https://zxjdrpkkxxpwamslquml.supabase.co";
 export const SUPA_PUBLISHABLE = "sb_publishable_M6jbqwkgdHHfVMF71TGGWQ_cC0x7YgQ"; // 공개용 키(비밀 아님)
-const SERVICES = ["strategy", "automation", "engineering", "governance", "unsure"], STAGES = ["explore", "defined", "budgeted", "running"];
+const SERVICES = ["strategy", "automation", "engineering", "governance", "pr", "unsure"], STAGES = ["explore", "defined", "budgeted", "running"];
 const clip = (s, n) => String(s ?? "").replace(/\u0000/g, "").trim().slice(0, n);
 
 // 결과: { ok:true, row } | { ok:false, status, field?, error }

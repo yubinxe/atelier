@@ -6,7 +6,7 @@ import { ORG, SERVICES, METHOD, WORK, PAINS, BA, DIFF, INDUSTRIES, FOUNDER, FAQ,
 import { ldJson, articleLd, blogLd, PERSON } from "./schema.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, "..", "public");
-const V = "7"; // 정적 자산 캐시 버전
+const V = "8"; // 정적 자산 캐시 버전
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const MARK = (c = "currentColor") => `<svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="6" fill="none" stroke="${c}" stroke-width="1.5"/><path d="M7 21V12a6 6 0 0 1 12 0v9" fill="none" stroke="${c}" stroke-width="1.5"/><path d="M13 6.5V21" stroke="#9dbbff" stroke-width="1.5"/></svg>`;
 const ARR = '<span class="arr" aria-hidden="true">→</span>';
@@ -156,7 +156,7 @@ pages.home = (lang) => {
 </div>
   <a class="cue" href="#reel" data-rise style="--d:2s"><i aria-hidden="true"></i>${ko ? "스크롤" : "Scroll"}</a>
 </section>
-<section class="strip" aria-label="${ko ? "서비스 요약" : "Services at a glance"}"><div class="wrap"><ul>${SERVICES.map((s) => `<li><b>${svcName(s, lang)}</b>${ko ? s.k.short : s.e.short}</li>`).join("")}</ul></div></section>
+<section class="strip" aria-label="${ko ? "서비스 요약" : "Services at a glance"}"><div class="wrap"><ul>${SERVICES.filter((s) => !s.pilot).map((s) => `<li><b>${svcName(s, lang)}</b>${ko ? s.k.short : s.e.short}</li>`).join("")}</ul></div></section>
 
 <section class="reel" id="reel" aria-label="${ko ? "하는 일" : "What we do"}"><div class="reel-track">${[0, 1].map((k) => `<ul${k ? ' aria-hidden="true"' : ""}>${(ko ? ['업무 진단', '프로세스 재설계', '워크플로 자동화', 'AI 에이전트', '사람의 승인 관문', '검증 기록', '운영과 개선'] : ['Process diagnosis', 'Workflow redesign', 'Automation', 'AI agents', 'Human approval gates', 'Verified records', 'Operate & improve']).map((x, i) => `<li data-peek="${["board", "floor", "console", "lounge-desk", "lounge", "board", "lounge-window"][i]}">${x}</li>`).join("")}</ul>`).join("")}</div></section>
 
@@ -190,8 +190,8 @@ pages.home = (lang) => {
 </div></section>
 
 <section class="sec svc-sec" aria-labelledby="h-svc"><div class="hs" data-hs><div class="hs-pin"><div class="wrap">
-  ${head(ko ? "서비스" : "Services", ko ? "진단에서 운영까지, 이어지는 네 가지 서비스" : "Four connected services, from diagnosis to operation", "h-svc", ko ? "어느 단계에서든 시작할 수 있고, 필요한 다음 단계로 자연스럽게 이어집니다." : "Start at any stage; each one leads naturally into the next.")}</div>
-  <div class="hs-view" tabindex="-1"><div class="svc-grid hs-track">${SERVICES.map((s, i) => { const c = ko ? s.k : s.e; return `<a class="card" href="${path(lang, "services")}#${s.id}" data-light data-tilt><div class="top-row"><span class="num">0${i + 1}</span></div><h3 class="h3">${svcName(s, lang)}</h3>${ko ? `<p class="en-name">${s.en.name}</p>` : ""}
+  ${head(ko ? "서비스" : "Services", ko ? "진단에서 운영까지 이어지는 서비스" : "Connected services, from diagnosis to operation", "h-svc", ko ? "어느 단계에서든 시작할 수 있고, 필요한 다음 단계로 자연스럽게 이어집니다." : "Start at any stage; each one leads naturally into the next.")}</div>
+  <div class="hs-view" tabindex="-1"><div class="svc-grid hs-track">${SERVICES.map((s, i) => { const c = ko ? s.k : s.e; return `<a class="card" href="${path(lang, "services")}#${s.id}" data-light data-tilt><div class="top-row"><span class="num">0${i + 1}</span>${s.pilot ? `<span class="pilot">${ko ? "신규 · 파일럿 모집" : "New · pilot"}</span>` : ""}</div><h3 class="h3">${svcName(s, lang)}</h3>${ko ? `<p class="en-name">${s.en.name}</p>` : ""}
     <dl><div><dt>${ko ? "문제" : "Problem"}</dt><dd>${c.problem}</dd></div><div><dt>${ko ? "하는 일" : "We do"}</dt><dd>${c.work.slice(0, 3).join(" · ")}</dd></div><div><dt>${ko ? "산출물" : "You get"}</dt><dd>${c.out.join(" · ")}</dd></div></dl>
     <span class="go">${ko ? "자세히 보기" : "Details"} ${ARR}</span></a>`; }).join("")}</div></div>
   <div class="wrap hs-foot" aria-hidden="true"><span class="hs-bar"><i></i></span><span class="hs-count"><b>01</b> / 0${SERVICES.length}</span><span class="hs-hint">${ko ? "스크롤하면 옆으로 넘어갑니다" : "Scroll to move across"}</span></div>
@@ -284,9 +284,9 @@ pages.services = (lang) => {
   return layout({ lang, page: "services", title: ko ? "서비스" : "Services",
     desc: ko ? "AX 전략·업무 진단, AI 워크플로 자동화, AI 제품·소프트웨어 개발, AI 거버넌스·운영 신뢰성. 아뜰리에 AX의 네 가지 서비스." : "AX strategy and process intelligence, AI workflow automation, intelligent product engineering, and AI governance and operational reliability.",
     body: `<section class="page-head"><div class="wrap"><p class="kicker">${ko ? "서비스" : "Services"}</p><h1 class="display">${ko ? "기술의 이름이 아니라, 해결할 문제로 나눴습니다." : "Organised by the problem to solve, not the technology."}</h1>
-  <p class="lede">${ko ? "네 서비스는 따로 맡길 수도, 진단에서 운영까지 이어서 맡길 수도 있습니다. 가격은 범위를 확인한 뒤 개별로 제안합니다." : "Engage one service or run from diagnosis to operation. Pricing is proposed individually once the scope is clear."}</p></div></section>
+  <p class="lede">${ko ? "각 서비스는 따로 맡길 수도, 진단에서 운영까지 이어서 맡길 수도 있습니다. 가격은 범위를 확인한 뒤 개별로 제안합니다." : "Engage one service or run from diagnosis to operation. Pricing is proposed individually once the scope is clear."}</p></div></section>
 <div class="wrap">${SERVICES.map((s, i) => { const c = ko ? s.k : s.e, list = (a) => `<ul>${a.map((x) => `<li>${x}</li>`).join("")}</ul>`;
-  return `<section class="detail" id="${s.id}" aria-labelledby="h-${s.id}"><header><span class="num">0${i + 1}</span><h2 class="h2" id="h-${s.id}">${svcName(s, lang)}</h2>${ko ? `<span class="meta">${s.en.name}</span>` : ""}<p class="meta" style="margin-top:14px">${c.short}</p></header>
+  return `<section class="detail" id="${s.id}" aria-labelledby="h-${s.id}"><header><span class="num">0${i + 1}</span>${s.pilot ? `<span class="pilot">${ko ? "신규 · 파일럿 모집" : "New · pilot"}</span>` : ""}<h2 class="h2" id="h-${s.id}">${svcName(s, lang)}</h2>${ko ? `<span class="meta">${s.en.name}</span>` : ""}<p class="meta" style="margin-top:14px">${c.short}</p></header>
   <div class="content"><dl class="facts"><div><dt>${L[0]}</dt><dd>${c.problem}</dd></div><div><dt>${L[1]}</dt><dd>${list(c.work)}</dd></div><div><dt>${L[2]}</dt><dd>${list(c.out)}</dd></div><div><dt>${L[3]}</dt><dd>${list(c.cases)}</dd></div><div><dt>${L[4]}</dt><dd>${c.start} <a href="${path(lang, "contact")}">${ko ? "상담 신청" : "Get in touch"} →</a></dd></div></dl></div></section>`; }).join("")}</div>
 <section class="sec" style="padding-top:0"><div class="wrap"><div class="band"><div><h2 class="h2">${ko ? "어느 서비스에서 시작할지 몰라도 괜찮습니다." : "Not sure where to start? That is fine."}</h2><p>${ko ? "업무 이야기를 들려주시면 맞는 출발점을 함께 정합니다." : "Tell us about the work and we will find the right starting point together."}</p></div><a class="btn light" href="${path(lang, "contact")}">${ko ? "상담 신청하기" : "Start a conversation"} ${ARR}</a></div></div></section>` });
 };

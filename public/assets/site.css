@@ -694,3 +694,6 @@ fieldset.field { border: 0; padding: 0; margin: 0; } .chips { display: flex; fle
   .steps4.stack li { position: static !important; } .st-card { scale: 1; filter: none; }
   .wall-row { animation: none; }
 }
+
+.pilot { font: 600 12.5px var(--sans); color: #8a3a12; background: #f6e6dc; border: 1px solid #e7c2ad; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.detail > header .pilot { display: inline-block; margin: 0 0 12px; }
