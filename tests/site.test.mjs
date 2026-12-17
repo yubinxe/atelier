@@ -6,7 +6,7 @@ import { pages } from "../site/build.mjs"; // 불러오면 public/ 을 다시 �
 
 const P = (r) => "public/" + r;
 const PAGES = ["", "services/", "work/", "lab/", "about/", "contact/", "privacy/"];
-const POSTS = ["insights/youth-policy-application-threshold/", "insights/ai-approval-gate-bottleneck/", "insights/youth-housing-eligibility-verdict/", "insights/dawn-bus-two-seouls/"];
+const POSTS = ["insights/youth-policy-application-threshold/", "insights/ai-approval-gate-bottleneck/", "insights/youth-housing-eligibility-verdict/", "insights/dawn-bus-two-seouls/", "insights/four-am-timetable/"];
 const LEGAL_POST = "insights/ai-approval-gate-bottleneck/"; // 전 직장을 '법무법인'으로만 쓰는 글
 const files = PAGES.flatMap((p) => [p + "index.html", "en/" + p + "index.html"]);
 
@@ -47,6 +47,17 @@ test("기업 사이트: 확인되지 않은 실적·가격·후기 표현이 없
   for (const re of [/고객사\s*\d|\d+\s*개\s*기업|\d+%\s*(절감|증가|향상)|만원|₩\s*\d|\$\s*\d|\d+\s*(clients|customers)|award-winning|수상 경력/i]) assert.doesNotMatch(all, re);
   assert.match(readFileSync(P("work/index.html"), "utf8"), /비공개/);
   assert.match(readFileSync(P("index.html"), "utf8"), /법률 자문이나 법률 사무를 제공하지 않으며/);
+});
+
+test("작업: 집캐치 카드에 공식 사이트와 선봄 박람회 투표 보조 링크가 함께 걸린다", () => {
+  for (const f of ["work/index.html", "en/work/index.html"]) {
+    const h = readFileSync(P(f), "utf8");
+    assert.match(h, /href="https:\/\/zipcatch\.vercel\.app" rel="noopener" target="_blank"/, f);
+    const alt = h.match(/<a class="link alt"[^>]*href="([^"]+)"[^>]*rel="noopener" target="_blank">([^<]+)<\/a>/);
+    assert.ok(alt, f + " alt link");
+    assert.equal(alt[1], "https://seonbom.com/b/jipcatch-ohwef?f=share", f);
+    assert.match(alt[2], /선봄|Seonbom/, f);
+  }
 });
 
 test("Studio Demo·관제 콘솔 보존, 색인 정책 분리", () => {
