@@ -447,6 +447,7 @@ pages.insights = (lang) => {
 };
 
 // 인사이트 글 한 편 — 본문은 POSTS[].body(HTML). 영문판이 없으므로 언어 전환은 인사이트 목록으로 보낸다.
+// 목록·글 페이지·sitemap lastmod 는 모두 POSTS 배열에서 파생된다 — 글을 추가하면 배열 한 곳만 고친다.
 function postPage(p) {
   const lang = p.lang, ko = lang === "ko";
   return layout({ lang, page: `insights/${p.slug}`, altPath: "insights", hasAlt: false,
