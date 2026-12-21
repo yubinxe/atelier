@@ -800,3 +800,24 @@ fieldset.field { border: 0; padding: 0; margin: 0; } .chips { display: flex; fle
   .prx-out { grid-template-columns: 1fr; } .prx-steps { grid-template-columns: 1fr; } .prx-steps li + li { padding-left: 0; border-left: 0; border-top: 1px solid var(--navy-line); }
 }
 @media (prefers-reduced-motion: reduce) { .prx-card { opacity: 1; transform: none; } .prx-checks { opacity: 1; } .prx-screen { transform: none; } }
+
+/* ── v10 · 운영실 쇼케이스 (김유빈 AI가 운영하는 아뜰리에) ── */
+.ofc { background: #080e1c; color: var(--on-dark); padding: clamp(72px, 10vw, 132px) 0 clamp(64px, 8vw, 104px); position: relative; overflow: hidden; }
+.ofc::before { content: ""; position: absolute; inset: 0; background: radial-gradient(900px 420px at 50% 0%, #1b2f6640, transparent 70%); pointer-events: none; }
+.ofc .wrap { position: relative; max-width: 1400px; }
+.ofc .kicker { color: var(--metal); }
+.ofc-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 30em); gap: 24px 48px; align-items: end; margin-bottom: clamp(28px, 4vw, 44px); }
+.ofc .h2 { max-width: none; }
+.ofc .body { color: var(--on-dark-2); }
+.ofc-frame { border: 1px solid #22325a; border-radius: 18px; background: #080e1c; overflow: hidden; box-shadow: 0 40px 120px #00000080, 0 0 0 1px #ffffff08 inset; }
+.ofc-bar { display: flex; align-items: center; gap: 14px; padding: 11px 16px; border-bottom: 1px solid #22325a; font: 500 12px var(--mono); color: var(--on-dark-3); }
+.ofc-bar .live { display: inline-flex; align-items: center; gap: 7px; color: var(--metal); font-family: var(--sans); }
+.ofc-bar .live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--metal); animation: blink 1.6s infinite; }
+.ofc-bar a { margin-left: auto; font: 600 12.5px var(--sans); color: var(--on-dark-2); text-decoration: none; }
+.ofc-bar a:hover { color: #fff; }
+.ofc-view { position: relative; height: var(--h, 620px); overflow: hidden; }
+.ofc-view iframe { position: absolute; left: 0; top: 0; width: var(--iw, 1240px); height: var(--ih, 1100px); border: 0; transform-origin: 0 0; transform: scale(var(--s, 1)); background: #080e1c; }
+.ofc .ctas { margin-top: 28px; }
+.ofc .btn.ghost { color: var(--on-dark); }
+.ofc-note { margin: 16px 0 0; font-size: 13px; color: var(--on-dark-3); }
+@media (max-width: 860px) { .ofc-head { grid-template-columns: minmax(0, 1fr); } .ofc-bar > span:nth-child(2) { display: none; } }

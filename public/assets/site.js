@@ -5,7 +5,7 @@ const ko = document.documentElement.lang !== "en";
 
 // ── 헤더: 어두운 첫 화면 위에서는 밝은 글자, 내려가면 바탕색 ──
 const top = $("#top"), firstDark = $(".hero, .page-head");
-const darkSecs = $$(".mani, .zp, .room, .prx, .prx-teaser, .finale, .reel, .strip, .sec.dark, .foot");
+const darkSecs = $$(".ofc, .mani, .zp, .room, .prx, .prx-teaser, .finale, .reel, .strip, .sec.dark, .foot");
 const onScroll = () => {
   if (!top) return; const past = !firstDark || scrollY > firstDark.offsetHeight - 80; top.classList.toggle("on-dark", !past); top.classList.toggle("scrolled", past && scrollY > 8);
   const y = top.offsetHeight / 2; top.classList.toggle("dk", past && darkSecs.some((s) => { const r = s.getBoundingClientRect(); return r.top <= y && r.bottom > y; }));
@@ -341,3 +341,12 @@ if (stack && !reduce) {
 // 상담 양식: ?service= 로 관심 서비스를 미리 고른다
 { const q = new URLSearchParams(location.search).get("service"), f = document.querySelector("#contact");
   if (f && q && /^[a-z]{2,20}$/.test(q)) { const r = f.querySelector(`input[name="service"][value="${q}"]`); if (r) r.checked = true; } }
+
+/* ── v10 · 운영실 임베드: 1240px 보드를 폭에 맞춰 축소 ── */
+(() => {
+  const box = document.querySelector("[data-ofc] .ofc-view"); if (!box) return;
+  const fr = box.querySelector("iframe"); let ih = 1100;
+  const fit = () => { const w = Math.max(1240, box.clientWidth), s = box.clientWidth / w; box.style.setProperty("--iw", w + "px"); box.style.setProperty("--s", s); box.style.setProperty("--ih", ih + "px"); box.style.setProperty("--h", Math.round(ih * s) + "px"); };
+  addEventListener("message", (e) => { if (e.source === fr.contentWindow && e.data?.type === "atelier-office-h" && e.data.h > 200) { ih = Math.min(2400, Math.round(e.data.h)); fit(); } });
+  addEventListener("resize", fit); fit();
+})();

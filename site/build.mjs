@@ -6,7 +6,7 @@ import { ORG, SERVICES, METHOD, WORK, PAINS, BA, DIFF, INDUSTRIES, FOUNDER, FAQ,
 import { ldJson, articleLd, blogLd, PERSON } from "./schema.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, "..", "public");
-const V = "9"; // 정적 자산 캐시 버전
+const V = "10"; // 정적 자산 캐시 버전
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const MARK = (c = "currentColor") => `<svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="6" fill="none" stroke="${c}" stroke-width="1.5"/><path d="M7 21V12a6 6 0 0 1 12 0v9" fill="none" stroke="${c}" stroke-width="1.5"/><path d="M13 6.5V21" stroke="#9dbbff" stroke-width="1.5"/></svg>`;
 const ARR = '<span class="arr" aria-hidden="true">→</span>';
@@ -82,7 +82,7 @@ ${body}
   <div class="grid">
     <div class="who"><a class="brand" href="${path(lang, "")}">${MARK()}<span>Atelier AX</span></a><p>${t.foot.tag}</p></div>
     <nav aria-label="${t.foot.company}"><b>${t.foot.company}</b><a href="${path(lang, "about")}">${t.nav[4][1]}</a><a href="${path(lang, "contact")}">${t.contact}</a></nav>
-    <nav aria-label="${t.foot.explore}"><b>${t.foot.explore}</b><a href="${path(lang, "services")}">${t.nav[0][1]}</a><a href="${path(lang, "work")}">${t.nav[1][1]}</a><a href="${path(lang, "lab")}">${t.nav[2][1]}</a><a href="${path(lang, "insights")}">${t.nav[3][1]}</a><a href="/studio/">${t.foot.demo}</a></nav>
+    <nav aria-label="${t.foot.explore}"><b>${t.foot.explore}</b><a href="${path(lang, "services")}">${t.nav[0][1]}</a><a href="${path(lang, "work")}">${t.nav[1][1]}</a><a href="${path(lang, "lab")}">${t.nav[2][1]}</a><a href="${path(lang, "insights")}">${t.nav[3][1]}</a><a href="/studio/">${t.foot.demo}</a><a href="/office/">${lang === "ko" ? "운영실" : "Operations room"}</a></nav>
     <nav aria-label="${t.foot.legal}"><b>${t.foot.legal}</b><a href="${path(lang, "privacy")}">${t.foot.privacy}</a><a href="${path(other, altPage)}" hreflang="${other}" lang="${other}">${t.otherLabel}</a></nav>
   </div>
   <div class="legal"><span>${t.foot.biz}</span><span><a href="mailto:${ORG.email}">${ORG.email}</a></span><span>© ${ORG.founded} Atelier AX</span></div>
@@ -150,12 +150,24 @@ pages.home = (lang) => {
     <h1 class="display">${(ko ? ["업무를 다시", "설계하고,", "<span class=\"grad\">작동하는 AI까지.</span>"] : ["Redesign the work.", "<span class=\"grad\">Ship AI that runs.</span>"]).map((l, i) => `<span class="ln"><span style="--d:${(0.7 + i * 0.14).toFixed(2)}s">${l}</span></span>`).join("")}</h1>
     <p class="lede" data-rise style="--d:1.25s">${ko ? "아뜰리에 AX는 기업의 업무를 진단하고, AI와 자동화를 결합해 실제로 운영할 수 있는 시스템으로 구현하는 독립 AX 컨설팅 스튜디오입니다." : "Atelier AX is an independent AX consulting studio. We diagnose how your work is done, then combine AI and automation into systems your team can actually run."}</p>
     <p class="motto" data-rise style="--d:1.4s">${ko ? "기획한 사람이 만들고, 만든 사람이 설명합니다." : "The person who designs it builds it — and explains it."}</p>
-    <div class="ctas" data-rise style="--d:1.55s"><a class="btn" href="${path(lang, "contact")}" data-magnet>${ko ? "상담 신청하기" : "Start a conversation"} ${ARR}</a><a class="btn ghost" href="/studio/">${ko ? "Studio Demo 보기" : "See the Studio Demo"}</a></div>
+    <div class="ctas" data-rise style="--d:1.55s"><a class="btn" href="${path(lang, "contact")}" data-magnet>${ko ? "상담 신청하기" : "Start a conversation"} ${ARR}</a><a class="btn ghost" href="/office/">${ko ? "운영실 보기" : "See the operations room"}</a></div>
   </div>
   <div class="hero-vis" data-rise style="--d:1.1s"><figure class="hf hf1" data-depth="22" aria-hidden="true">${shot("lounge-desk", ko)}<figcaption>${ko ? "3D 라운지" : "3D lounge"}</figcaption></figure><figure class="hf hf2" data-depth="34" aria-hidden="true">${shot("board", ko)}<figcaption>${ko ? "진행 보드" : "Project board"}</figcaption></figure>${flowSVG(ko)}</div>
 </div>
   <a class="cue" href="#reel" data-rise style="--d:2s"><i aria-hidden="true"></i>${ko ? "스크롤" : "Scroll"}</a>
 </section>
+<section class="ofc" aria-labelledby="h-ofc"><div class="wrap">
+  <div class="ofc-head">
+    <div><p class="kicker">${ko ? "운영실 · 시연" : "The operations room · demo"}</p>
+    <h2 class="h2" id="h-ofc">${ko ? "김유빈 AI가<br>아뜰리에를 운영합니다." : "Yubin's AI<br>runs the studio."}</h2></div>
+    <p class="body">${ko ? "8개 AI 부서가 각자의 일을 처리하고, 김유빈 AI가 보고를 모아 대표에게 올립니다. 결정은 사람이 합니다. 같은 보드를 내 업무판으로 바로 쓸 수 있습니다." : "Eight AI departments work their own lists. Yubin's AI collects their reports and hands them to the founder, who makes the decisions. The same board works as your own task board."}</p>
+  </div>
+  <div class="ofc-frame" data-ofc><div class="ofc-bar"><span class="live">${ko ? "시뮬레이션 · 가상 데이터" : "Simulation · synthetic data"}</span><span>atelier / office</span><a href="/office/">${ko ? "크게 보기" : "Open full view"} ${ARR}</a></div>
+    <div class="ofc-view"><iframe src="/office/?embed=1" title="${ko ? "김유빈 AI 운영실 시연 — 8개 AI 부서 보드" : "Operations room demo — eight AI departments"}" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></div>
+  <div class="ctas"><a class="btn light" href="/office/">${ko ? "운영실 열기" : "Open the operations room"} ${ARR}</a><a class="btn ghost" href="/office/?mode=mine">${ko ? "내 업무판으로 쓰기" : "Use it as my board"}</a></div>
+  <p class="ofc-note">${ko ? "부서·과제는 아뜰리에 AX 2027 사업계획안이며 실적이 아닙니다. 내 업무판의 기록은 사용하는 브라우저에만 저장됩니다." : "Departments and tasks come from Atelier AX's 2027 plan, not results. Your own board is saved only in your browser."}</p>
+</div></section>
+
 <section class="strip" aria-label="${ko ? "서비스 요약" : "Services at a glance"}"><div class="wrap"><ul>${SERVICES.filter((s) => !s.pilot).map((s) => `<li><b>${svcName(s, lang)}</b>${ko ? s.k.short : s.e.short}</li>`).join("")}</ul></div></section>
 
 <section class="reel" id="reel" aria-label="${ko ? "하는 일" : "What we do"}"><div class="reel-track">${[0, 1].map((k) => `<ul${k ? ' aria-hidden="true"' : ""}>${(ko ? ['업무 진단', '프로세스 재설계', '워크플로 자동화', 'AI 에이전트', '사람의 승인 관문', '검증 기록', '운영과 개선'] : ['Process diagnosis', 'Workflow redesign', 'Automation', 'AI agents', 'Human approval gates', 'Verified records', 'Operate & improve']).map((x, i) => `<li data-peek="${["board", "floor", "console", "lounge-desk", "lounge", "board", "lounge-window"][i]}">${x}</li>`).join("")}</ul>`).join("")}</div></section>
