@@ -123,7 +123,12 @@ if (form) {
     : { name: "Please enter your name.", email: "Please enter a valid email address.", message: "Please write at least 10 characters.", consent: "Please agree to the personal data notice.", sending: "Sending…", ok: "Thank you — your enquiry has been received. We will reply after reviewing it.", dup: "An identical enquiry has already been received.", fail: "We could not send your enquiry. Please try again shortly.", net: "A network error stopped the enquiry. Please check your connection and try again." };
   const res = $("#f-result"), btn = $("#f-submit");
   const setErr = (id, msg) => { const el = $("#f-" + id), e = $("#e-" + id); if (el) { el.setAttribute("aria-invalid", msg ? "true" : "false"); if (msg) el.setAttribute("aria-describedby", "e-" + id); } if (e) e.textContent = msg || ""; return !msg; };
-  const check = () => { const f = form.elements; return [setErr("name", f.name.value.trim() ? "" : M.name), setErr("email", /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim()) ? "" : M.email), setErr("message", f.message.value.trim().length >= 10 ? "" : M.message), setErr("consent", f.consent.checked ? "" : M.consent)].every(Boolean); };
+  const check = () => { const f = form.elements; return [setErr("name", f.name.value.trim() ? "" : M.name), setErr("email", /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim()) ? "" : M.email), setErr("message", f.message.value.replace(lead.trim(), "").trim().length >= 10 ? "" : M.message), setErr("consent", f.consent.checked ? "" : M.consent)].every(Boolean); };
+  // 칼럼에서 넘어오면 어떤 글을 읽었는지 문의 칸에 보이게 적어 둔다(지울 수 있음)
+  const posts = JSON.parse(form.dataset.posts || "{}"), from = new URLSearchParams(location.search).get("from"), lead = from && Object.hasOwn(posts, from) ? `「${posts[from]}」을(를) 읽고 문의합니다.\n\n` : "";
+  if (lead && !form.elements.message.value) form.elements.message.value = lead;
+  // 저장에 실패해도 쓴 내용을 잃지 않게, 같은 내용을 메일로 보내는 길을 연다
+  const byMail = (d) => { const a = document.createElement("a"); a.href = `mailto:${form.dataset.mail}?subject=${encodeURIComponent(en ? "Enquiry — Atelier AX" : "상담 문의 — 아뜰리에 AX")}&body=${encodeURIComponent([d.name, d.company, d.email, "", d.message.slice(0, 1200)].join("\n"))}`; a.textContent = en ? "Send it by email instead" : "같은 내용을 이메일로 보내기"; res.append(" ", a); };
   let busy = false;
   form.addEventListener("submit", async (e) => {
     e.preventDefault(); if (busy) return;
@@ -135,8 +140,8 @@ if (form) {
       const r = await fetch("/api/contact/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
       const j = await r.json().catch(() => ({}));
       if (r.ok) { res.className = "result ok"; res.textContent = j.duplicate ? M.dup : M.ok; form.reset(); }
-      else { res.className = "result bad"; res.textContent = (j.field && M[j.field]) || M.fail; if (j.field) setErr(j.field, M[j.field]); }
-    } catch { res.className = "result bad"; res.textContent = M.net; }
+      else { res.className = "result bad"; res.textContent = (j.field && M[j.field]) || M.fail; if (j.field) setErr(j.field, M[j.field]); else byMail(data); }
+    } catch { res.className = "result bad"; res.textContent = M.net; byMail(data); }
     busy = false; btn.disabled = false; btn.innerHTML = label;
   });
 }

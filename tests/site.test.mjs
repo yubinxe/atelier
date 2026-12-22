@@ -146,3 +146,20 @@ test("인사이트 글: BlogPosting 구조화 데이터·og:article·단일언�
   // 다른 지면은 여전히 ko/en 짝을 밝힌다
   assert.match(readFileSync(P("services/index.html"), "utf8"), /hreflang="en" href="https:\/\/atelier-ax.vercel.app\/en\/services\/"/);
 });
+
+test("상담 문의: 휴면 DB·일시 오류는 다시 시도하고, 재시도 뒤 409 는 접수로 본다. 4xx 는 다시 시도하지 않는다", async () => {
+  const seq = (steps) => { let n = 0; const f = async () => { const s = steps[n++]; if (s === "throw") throw new Error("timeout"); return new Response(s === 201 ? null : "{}", { status: s }); }; f.calls = () => n; return f; };
+  const o = { waits: [0, 0] };
+  let f = seq(["throw", 503, 201]); assert.deepEqual(await store({}, {}, f, o), { saved: true }); assert.equal(f.calls(), 3);
+  f = seq(["throw", 409]); assert.deepEqual(await store({}, {}, f, o), { saved: true });
+  f = seq([400, 201]); assert.equal((await store({}, {}, f, o)).saved, false); assert.equal(f.calls(), 1);
+  f = seq(["throw", "throw", "throw"]); await assert.rejects(store({}, {}, f, o)); assert.equal(f.calls(), 3);
+});
+
+test("인사이트 글: 끝에 상담으로 잇는 길 하나, 양식이 받는 서비스만 가리킨다", () => {
+  const form = readFileSync(P("contact/index.html"), "utf8");
+  for (const p of POSTS) {
+    const m = [...readFileSync(P(p + "index.html"), "utf8").matchAll(/href="\/contact\/\?service=(\w+)&amp;from=([\w-]+)"/g)];
+    assert.equal(m.length, 1, p); assert.ok(form.includes(`value="${m[0][1]}"`), p); assert.ok(p.includes(m[0][2]), p); assert.ok(form.includes(m[0][2]), p);
+  }
+});

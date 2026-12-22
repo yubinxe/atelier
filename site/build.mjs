@@ -6,7 +6,7 @@ import { ORG, SERVICES, METHOD, WORK, PAINS, BA, DIFF, INDUSTRIES, FOUNDER, FAQ,
 import { ldJson, articleLd, blogLd, PERSON } from "./schema.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, "..", "public");
-const V = "11"; // 정적 자산 캐시 버전
+const V = "12"; // 정적 자산 캐시 버전
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const MARK = (c = "currentColor") => `<svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="6" fill="none" stroke="${c}" stroke-width="1.5"/><path d="M7 21V12a6 6 0 0 1 12 0v9" fill="none" stroke="${c}" stroke-width="1.5"/><path d="M13 6.5V21" stroke="#9dbbff" stroke-width="1.5"/></svg>`;
 const ARR = '<span class="arr" aria-hidden="true">→</span>';
@@ -488,6 +488,19 @@ pages.insights = (lang) => {
 
 // 인사이트 글 한 편 — 본문은 POSTS[].body(HTML). 영문판이 없으므로 언어 전환은 인사이트 목록으로 보낸다.
 // 목록·글 페이지·sitemap lastmod 는 모두 POSTS 배열에서 파생된다 — 글을 추가하면 배열 한 곳만 고친다.
+// 글 끝의 다음 걸음 — 주제가 실제 서비스와 맞닿는 글만 그 서비스로, 나머지는 자료 정리·판정 업무 자동화로 잇는다.
+const NEXT = {
+  "AX 전략": ["strategy", "우리 업무 중 무엇부터 바꿀지 정해야 한다면", "업무를 반복·판단·승인으로 나누고, 첫 과제 하나를 함께 고릅니다."],
+  "거버넌스": ["governance", "이미 쓰는 AI·자동화의 승인 지점이 불분명하다면", "누가 확인하고 어디서 멈추는지, 지금 쓰는 흐름을 함께 점검합니다."],
+  "공공행정·AI": ["automation", "문서 정리와 옮겨 적기가 반복된다면", "지금 손으로 하는 문서 업무 하나를 따라가며 자동화 범위를 정합니다."],
+};
+const NEXT_ANY = ["automation", "공고·자료를 모으고 조건을 판정하는 일이 반복된다면", "이 글처럼 흩어진 공개 자료를 모아 조건별로 정리하는 업무를, 기록이 남는 자동화로 바꿉니다."];
+function nextStep(p) {
+  if (p.lang !== "ko") return "";
+  const [svc, h, b] = NEXT[p.topic] || NEXT_ANY;
+  return `<aside class="next" aria-labelledby="h-next"><h2 class="h3" id="h-next">${h}</h2><p>${b}</p><a class="btn" href="/contact/?service=${svc}&amp;from=${p.slug}">이 주제로 상담하기 ${ARR}</a></aside>`;
+}
+
 function postPage(p) {
   const lang = p.lang, ko = lang === "ko";
   return layout({ lang, page: `insights/${p.slug}`, altPath: "insights", hasAlt: false,
@@ -497,7 +510,7 @@ function postPage(p) {
     body: `<section class="page-head"><div class="wrap"><p class="kicker">${ko ? "인사이트" : "Insights"} · ${esc(p.topic)}</p><h1 class="display">${esc(p.title)}</h1>
   <p class="lede">${esc(p.subtitle)}</p><p class="meta">${esc(p.date)} · ${esc(p.author)}</p></div></section>
 <section class="sec" style="padding-top:clamp(40px,5vw,64px)"><div class="wrap"><div class="prose">${p.body}</div>
-  <p class="note">${esc(p.note)}</p><p class="note"><a href="${path(lang, "insights")}">${ko ? "← 인사이트 목록" : "← All insights"}</a></p></div></section>` });
+  <p class="note">${esc(p.note)}</p>${nextStep(p)}<p class="note"><a href="${path(lang, "insights")}">${ko ? "← 인사이트 목록" : "← All insights"}</a></p></div></section>` });
 }
 
 pages.contact = (lang) => {
@@ -509,7 +522,7 @@ pages.contact = (lang) => {
     body: `<section class="page-head"><div class="wrap"><p class="kicker">${ko ? "상담 신청" : "Contact"}</p><h1 class="display">${ko ? "바꾸고 싶은 업무를 알려 주세요." : "Tell us about the work you want to change."}</h1>
   <p class="lede">${ko ? "정리된 기획서가 없어도 괜찮습니다. 지금 어떻게 일하고 있는지, 무엇이 불편한지만 적어 주시면 내용을 확인한 뒤 대표가 직접 회신드립니다." : "No formal brief is needed. Tell us how the work is done today and what gets in the way; the founder will reply personally once it has been read."}</p></div></section>
 <section class="sec" style="padding-top:clamp(48px,6vw,80px)"><div class="wrap split">
-  <form class="form cform" id="contact" novalidate data-lang="${lang}">
+  <form class="form cform" id="contact" novalidate data-lang="${lang}" data-mail="${ORG.email}" data-posts="${esc(JSON.stringify(Object.fromEntries(POSTS.map((p) => [p.slug, p.title]))))}">
     <div class="field"><label for="f-name">${ko ? "성명" : "Name"}</label><input id="f-name" name="name" autocomplete="name" required maxlength="60"><p class="err" id="e-name"></p></div>
     <div class="field"><label for="f-company">${ko ? "소속 또는 기업명" : "Organisation"}<span class="opt">${ko ? "선택" : "optional"}</span></label><input id="f-company" name="company" autocomplete="organization" maxlength="100"></div>
     <div class="field full"><label for="f-email">${ko ? "업무용 이메일" : "Work email"}</label><input id="f-email" name="email" type="email" autocomplete="email" required maxlength="200" inputmode="email"><p class="err" id="e-email"></p></div>

@@ -23,11 +23,19 @@ export function validate(b, now = Date.now()) {
   return { ok: true, row };
 }
 
-export async function store(row, env = process.env, f = fetch) {
+// 휴면에서 깨어나는 DB 때문에 첫 요청이 늦거나 실패할 수 있어 5xx·시간 초과·연결 오류만 다시 시도한다.
+// 다시 시도한 뒤의 409 는 앞 시도가 이미 저장된 것이므로 '중복'으로 알리지 않는다.
+export async function store(row, env = process.env, f = fetch, { waits = [800, 2500], timeout = 7000 } = {}) {
   const url = (env.SUPABASE_URL || SUPA_URL).replace(/\/$/, ""), key = env.SUPABASE_PUBLISHABLE_KEY || SUPA_PUBLISHABLE;
-  const r = await f(`${url}/rest/v1/atelier_leads`, { method: "POST", headers: { apikey: key, authorization: `Bearer ${key}`, "content-type": "application/json", prefer: "return=minimal" }, body: JSON.stringify(row) });
-  if (r.status === 201 || r.status === 204) return { saved: true };
-  if (r.status === 409) return { saved: true, duplicate: true };
-  const t = await r.text().catch(() => "");
-  return { saved: false, status: r.status, missingTable: /PGRST205|schema cache/.test(t) };
+  for (let i = 0; ; i++) {
+    let r = null, err = null;
+    try { r = await f(`${url}/rest/v1/atelier_leads`, { method: "POST", signal: AbortSignal.timeout(timeout), headers: { apikey: key, authorization: `Bearer ${key}`, "content-type": "application/json", prefer: "return=minimal" }, body: JSON.stringify(row) }); }
+    catch (e) { err = e; }
+    if (r && (r.status === 201 || r.status === 204)) return { saved: true };
+    if (r && r.status === 409) return i ? { saved: true } : { saved: true, duplicate: true };
+    if ((err || r.status >= 500) && i < waits.length) { await new Promise((ok) => setTimeout(ok, waits[i])); continue; }
+    if (err) throw err;
+    const t = await r.text().catch(() => "");
+    return { saved: false, status: r.status, missingTable: /PGRST205|schema cache/.test(t) };
+  }
 }

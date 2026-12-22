@@ -279,6 +279,8 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 4px; 
 .detail .facts > div:first-child { border-top: 0; padding-top: 0; }
 .principles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .principles li { background: var(--white); border: 1px solid var(--line); border-radius: var(--r); padding: 26px; } .principles .h3 { margin: 10px 0 8px; } .principles p { margin: 0; color: var(--ink-2); }
+.next { max-width: 44em; margin-top: clamp(40px, 5vw, 64px); padding: 28px 0 32px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line-2); } .next p { margin: 8px 0 22px; color: var(--ink-2); }
+.result a { color: inherit; font-weight: 600; white-space: nowrap; }
 .prose { max-width: 44em; } .prose h2 { font-size: 22px; font-weight: 640; letter-spacing: -0.02em; margin: 48px 0 12px; } .prose h2:first-child { margin-top: 0; } .prose p, .prose li { color: var(--ink-2); }
 .prose table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 12px 0; } .prose th, .prose td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; } .prose th { font-weight: 620; white-space: nowrap; }
 
