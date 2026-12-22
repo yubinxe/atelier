@@ -6,7 +6,7 @@ import { ORG, SERVICES, METHOD, WORK, PAINS, BA, DIFF, INDUSTRIES, FOUNDER, FAQ,
 import { ldJson, articleLd, blogLd, PERSON } from "./schema.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, "..", "public");
-const V = "10"; // 정적 자산 캐시 버전
+const V = "11"; // 정적 자산 캐시 버전
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const MARK = (c = "currentColor") => `<svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="6" fill="none" stroke="${c}" stroke-width="1.5"/><path d="M7 21V12a6 6 0 0 1 12 0v9" fill="none" stroke="${c}" stroke-width="1.5"/><path d="M13 6.5V21" stroke="#9dbbff" stroke-width="1.5"/></svg>`;
 const ARR = '<span class="arr" aria-hidden="true">→</span>';
@@ -178,6 +178,34 @@ pages.home = (lang) => {
   <ul class="figs">${(ko ? [["4", "서비스 영역"], ["6", "단계로 나눈 업무 흐름"], ["4", "사람이 승인하는 관문"], ["1", "처음부터 끝까지 맡는 사람"]] : [["4", "service areas"], ["6", "stages in the workflow"], ["4", "human approval gates"], ["1", "person from start to finish"]]).map(([n, t]) => `<li><b data-count="${n}">${n}</b><span>${t}</span></li>`).join("")}</ul>
   <p class="figs-note">${ko ? "6단계·4관문은 Studio Demo에서 확인할 수 있는 업무 구조입니다." : "The six stages and four gates are the workflow structure you can inspect in the Studio Demo."}</p>
 </div></div></section>
+
+<section class="gap" aria-labelledby="h-gap"><div class="wrap">
+  <div class="gap-head">
+    <p class="kicker">${ko ? "관점 · ‘대수면 이론’에 대한 답" : "Point of view · on the “great sleep” theory"}</p>
+    <h2 class="h2" id="h-gap">${ko ? "모델은 기다리면 좋아집니다.<br>일은 기다려도 바뀌지 않습니다." : "Models improve while you wait.<br>Your work does not."}</h2>
+  </div>
+  <figure class="gap-fig" data-reveal>
+    <svg viewBox="0 0 640 300" role="img" aria-label="${ko ? "개념도: 가파르게 오르는 모델 성능 곡선과 거의 평평한 현장 적용 곡선, 그 사이의 격차" : "Concept: a steep model-capability curve, a nearly flat adoption curve, and the gap between them"}">
+      <defs><linearGradient id="gapf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b59e0" stop-opacity=".16"/><stop offset="1" stop-color="#2b59e0" stop-opacity=".02"/></linearGradient></defs>
+      <path d="M40 262 H612" stroke="#cdd2dc" stroke-width="1"/>
+      <path class="gap-area" d="M40 250 C 220 236, 380 150, 600 40 L 600 218 C 420 226, 240 240, 40 252 Z" fill="url(#gapf)"/>
+      <path class="gap-a" d="M40 250 C 220 236, 380 150, 600 40" fill="none" stroke="#2b59e0" stroke-width="2.5" stroke-linecap="round"/>
+      <path class="gap-b" d="M40 252 C 240 240, 420 226, 600 218" fill="none" stroke="#0e1626" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/>
+      <path d="M600 52 V206" stroke="#8a7444" stroke-width="1" stroke-dasharray="3 4"/>
+      <text x="586" y="34" text-anchor="end" class="gap-t b">${ko ? "모델 성능" : "Model capability"}</text>
+      <text x="586" y="240" text-anchor="end" class="gap-t">${ko ? "현장 적용" : "Real adoption"}</text>
+      <text x="590" y="136" text-anchor="end" class="gap-t m">${ko ? "격차 = 아뜰리에의 자리" : "The gap = our work"}</text>
+      <text x="40" y="286" class="gap-t s">${ko ? "개념도 · 수치가 아닙니다" : "Concept only · not data"}</text>
+    </svg>
+  </figure>
+  <div class="gap-cols">
+    <div class="gap-col" data-reveal><p class="gap-k">${ko ? "빨리 낡는 것 — 기다려도 되는 것" : "Depreciates fast — fine to wait"}</p>
+      <ul>${(ko ? ["프롬프트 문장 요령", "도구별 버튼과 우회법", "특정 모델에만 있는 기능"] : ["Prompt phrasing tricks", "Tool-specific buttons and workarounds", "Features tied to one model"]).map((x) => `<li>${x}</li>`).join("")}</ul></div>
+    <div class="gap-col on" data-reveal><p class="gap-k">${ko ? "복리로 쌓이는 것 — 지금 만들어야 하는 것" : "Compounds — build it now"}</p>
+      <ul>${(ko ? ["업무 지도 · 누가, 언제, 무엇을", "규칙과 예외 목록", "데이터 구조와 최신본 기준", "승인 관문과 실행 기록", "모델을 바꿔도 남는 설계"] : ["A map of the work: who, when, what", "Rules and the list of exceptions", "Data structure and a single source of truth", "Approval gates and run records", "A design that survives a model change"]).map((x) => `<li>${x}</li>`).join("")}</ul></div>
+  </div>
+  <p class="gap-end">${ko ? "아뜰리에 AX는 오른쪽을 만듭니다. 모델과 현장 사이의 격차가 우리가 메우는 자리입니다." : "Atelier AX builds the right-hand column. The gap between the model and the floor is the work we do."} ${ko ? `<a href="/insights/great-sleep-theory-gap/">칼럼 읽기 ${ARR}</a>` : ""}</p>
+</div></section>
 
 <section class="zp" data-zp aria-labelledby="h-zp"><div class="zp-head wrap"><p class="kicker">${ko ? "작업 화면" : "On screen"}</p><h2 class="h2" id="h-zp">${ko ? "설명보다 먼저,<br>실제로 움직이는 화면." : "Before the explanation,<br>a screen that actually runs."}</h2></div>
 <div class="zp-pin">
