@@ -1,17 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url><loc>https://atelier-ax.vercel.app/</loc><xhtml:link rel="alternate" hreflang="ko" href="https://atelier-ax.vercel.app/"/><xhtml:link rel="alternate" hreflang="en" href="https://atelier-ax.vercel.app/en/"/></url>
-  <url><loc>https://atelier-ax.vercel.app/en/</loc><xhtml:link rel="alternate" hreflang="ko" href="https://atelier-ax.vercel.app/"/><xhtml:link rel="alternate" hreflang="en" href="https://atelier-ax.vercel.app/en/"/></url>
-  <url><loc>https://atelier-ax.vercel.app/services/</loc><xhtml:link rel="alternate" hreflang="ko" href="https://atelier-ax.vercel.app/services/"/><xhtml:link rel="alternate" hreflang="en" href="https://atelier-ax.vercel.app/en/services/"/></url>
-  <url><loc>https://atelier-ax.vercel.app/en/services/</loc><xhtml:link rel="alternate" hreflang="ko" href="https://atelier-ax.vercel.app/services/"/><xhtml:link rel="alternate" hreflang="en" href="https://atelier-ax.vercel.app/en/services/"/></url>
-  <url><loc>https://atelier-ax.vercel.app/work/</loc><xhtml:link rel="alternate" hreflang="ko" href="https://atelier-ax.vercel.app/work/"/><xhtml:link rel="alternate" hreflang="en" href="https://atelier-ax.vercel.app/en/work/"/></url>
-  <url><loc>https://atelier-ax.vercel.app/en/work/</loc><xhtml:link rel="alternate" hreflang="ko" href="https://atelier-ax.vercel.app/work/"/><xhtml:link rel="alternate" hreflang="en" href="https://atelier-ax.vercel.app/en/work/"/></url>
-  <url><loc>https://atelier-ax.vercel.app/lab/</loc><xhtml:link rel="alternate" hreflang="ko" href="https://atelier-ax.vercel.app/lab/"/><xhtml:link rel="alternate" hreflang="en" href="https://atelier-ax.vercel.app/en/lab/"/></url>
-  <url><loc>https://atelier-ax.vercel.app/en/lab/</loc><xhtml:link rel="alternate" hreflang="ko" href="https://atelier-ax.vercel.app/lab/"/><xhtml:link rel="alternate" hreflang="en" href="https://atelier-ax.vercel.app/en/lab/"/></url>
-  <url><loc>https://atelier-ax.vercel.app/about/</loc><xhtml:link rel="alternate" hreflang="ko" href="https://atelier-ax.vercel.app/about/"/><xhtml:link rel="alternate" hreflang="en" href="https://atelier-ax.vercel.app/en/about/"/></url>
-  <url><loc>https://atelier-ax.vercel.app/en/about/</loc><xhtml:link rel="alternate" hreflang="ko" href="https://atelier-ax.vercel.app/about/"/><xhtml:link rel="alternate" hreflang="en" href="https://atelier-ax.vercel.app/en/about/"/></url>
-  <url><loc>https://atelier-ax.vercel.app/contact/</loc><xhtml:link rel="alternate" hreflang="ko" href="https://atelier-ax.vercel.app/contact/"/><xhtml:link rel="alternate" hreflang="en" href="https://atelier-ax.vercel.app/en/contact/"/></url>
-  <url><loc>https://atelier-ax.vercel.app/en/contact/</loc><xhtml:link rel="alternate" hreflang="ko" href="https://atelier-ax.vercel.app/contact/"/><xhtml:link rel="alternate" hreflang="en" href="https://atelier-ax.vercel.app/en/contact/"/></url>
-  <url><loc>https://atelier-ax.vercel.app/privacy/</loc><xhtml:link rel="alternate" hreflang="ko" href="https://atelier-ax.vercel.app/privacy/"/><xhtml:link rel="alternate" hreflang="en" href="https://atelier-ax.vercel.app/en/privacy/"/></url>
-  <url><loc>https://atelier-ax.vercel.app/en/privacy/</loc><xhtml:link rel="alternate" hreflang="ko" href="https://atelier-ax.vercel.app/privacy/"/><xhtml:link rel="alternate" hreflang="en" href="https://atelier-ax.vercel.app/en/privacy/"/></url>
+<url><loc>https://atelier-ax.vercel.app/</loc><xhtml:link rel="alternate" hreflang="ko" href="https://atelier-ax.vercel.app/"/></url>
+<url><loc>https://atelier-ax.vercel.app/en/</loc><xhtml:link rel="alternate" hreflang="en" href="https://atelier-ax.vercel.app/en/"/></url>
+<url><loc>https://atelier-ax.vercel.app/services/</loc><xhtml:link rel="alternate" hreflang="ko" href="https://atelier-ax.vercel.app/services/"/></url>
+<url><loc>https://atelier-ax.vercel.app/en/services/</loc><xhtml:link rel="alternate" hreflang="en" href="https://atelier-ax.vercel.app/en/services/"/></url>
+<url><loc>https://atelier-ax.vercel.app/pr/</loc><xhtml:link rel="alternate" hreflang="ko" href="https://atelier-ax.vercel.app/pr/"/></url>
+<url><loc>https://atelier-ax.vercel.app/en/pr/</loc><xhtml:link rel="alternate" hreflang="en" href="https://atelier-ax.vercel.app/en/pr/"/></url>
+<url><loc>https://atelier-ax.vercel.app/work/</loc><xhtml:link rel="alternate" hreflang="ko" href="https://atelier-ax.vercel.app/work/"/></url>
+<url><loc>https://atelier-ax.vercel.app/en/work/</loc><xhtml:link rel="alternate" hreflang="en" href="https://atelier-ax.vercel.app/en/work/"/></url>
+<url><loc>https://atelier-ax.vercel.app/lab/</loc><xhtml:link rel="alternate" hreflang="ko" href="https://atelier-ax.vercel.app/lab/"/></url>
+<url><loc>https://atelier-ax.vercel.app/en/lab/</loc><xhtml:link rel="alternate" hreflang="en" href="https://atelier-ax.vercel.app/en/lab/"/></url>
+<url><loc>https://atelier-ax.vercel.app/about/</loc><xhtml:link rel="alternate" hreflang="ko" href="https://atelier-ax.vercel.app/about/"/></url>
+<url><loc>https://atelier-ax.vercel.app/en/about/</loc><xhtml:link rel="alternate" hreflang="en" href="https://atelier-ax.vercel.app/en/about/"/></url>
+<url><loc>https://atelier-ax.vercel.app/contact/</loc><xhtml:link rel="alternate" hreflang="ko" href="https://atelier-ax.vercel.app/contact/"/></url>
+<url><loc>https://atelier-ax.vercel.app/en/contact/</loc><xhtml:link rel="alternate" hreflang="en" href="https://atelier-ax.vercel.app/en/contact/"/></url>
+<url><loc>https://atelier-ax.vercel.app/privacy/</loc><xhtml:link rel="alternate" hreflang="ko" href="https://atelier-ax.vercel.app/privacy/"/></url>
+<url><loc>https://atelier-ax.vercel.app/en/privacy/</loc><xhtml:link rel="alternate" hreflang="en" href="https://atelier-ax.vercel.app/en/privacy/"/></url>
+<url><loc>https://atelier-ax.vercel.app/insights/</loc><xhtml:link rel="alternate" hreflang="ko" href="https://atelier-ax.vercel.app/insights/"/></url>
+<url><loc>https://atelier-ax.vercel.app/insights/vacant-stores-youth-mall/</loc><lastmod>2026-12-22</lastmod></url>
+<url><loc>https://atelier-ax.vercel.app/insights/sh-52-jeonse-waitlist/</loc><lastmod>2026-12-22</lastmod></url>
+<url><loc>https://atelier-ax.vercel.app/insights/great-sleep-theory-gap/</loc><lastmod>2026-12-22</lastmod></url>
+<url><loc>https://atelier-ax.vercel.app/insights/youth-policy-application-threshold/</loc><lastmod>2026-12-12</lastmod></url>
+<url><loc>https://atelier-ax.vercel.app/insights/ai-approval-gate-bottleneck/</loc><lastmod>2026-12-12</lastmod></url>
+<url><loc>https://atelier-ax.vercel.app/insights/youth-housing-eligibility-verdict/</loc><lastmod>2026-12-16</lastmod></url>
+<url><loc>https://atelier-ax.vercel.app/insights/dawn-bus-two-seouls/</loc><lastmod>2026-12-17</lastmod></url>
+<url><loc>https://atelier-ax.vercel.app/insights/four-am-timetable/</loc><lastmod>2026-12-17</lastmod></url>
+<url><loc>https://atelier-ax.vercel.app/insights/rule-gap-stopping-points/</loc><lastmod>2026-12-17</lastmod></url>
+<url><loc>https://atelier-ax.vercel.app/insights/debt-relief-without-application/</loc><lastmod>2026-12-18</lastmod></url>
+<url><loc>https://atelier-ax.vercel.app/insights/first-year-small-business-blindspot/</loc><lastmod>2026-12-19</lastmod></url>
+<url><loc>https://atelier-ax.vercel.app/insights/early-twenties-employment-cliff/</loc><lastmod>2026-12-19</lastmod></url>
+<url><loc>https://atelier-ax.vercel.app/insights/youth-savings-account-gap/</loc><lastmod>2026-12-19</lastmod></url>
+<url><loc>https://atelier-ax.vercel.app/insights/seoul-youth-ai-growth-pass/</loc><lastmod>2026-12-20</lastmod></url>
+<url><loc>https://atelier-ax.vercel.app/insights/open-document-structure-gap/</loc><lastmod>2026-12-20</lastmod></url>
+<url><loc>https://atelier-ax.vercel.app/insights/youth-housing-contract-gate/</loc><lastmod>2026-12-21</lastmod></url>
+<url><loc>https://atelier-ax.vercel.app/insights/youth-livelihood-benefit-split/</loc><lastmod>2026-12-21</lastmod></url>
 </urlset>
