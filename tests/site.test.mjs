@@ -84,9 +84,9 @@ test("상담 문의: 검증·스팸 차단·중복 방지", async () => {
   const miss = await store(v.row, {}, async () => new Response('{"code":"PGRST205"}', { status: 404 })); assert.equal(miss.saved, false); assert.equal(miss.missingTable, true);
 });
 
-test("v2: 홈 구성(히어로 흐름도·비교·방법론·실제 시연), 인사이트는 글 발행 시 색인·미발행 언어는 noindex", () => {
+test("홈 구성(영화·제작 노트·운영실·크레디트·점검), 인사이트는 글 발행 시 색인·미발행 언어는 noindex", () => {
   const h = readFileSync(P("index.html"), "utf8");
-  for (const hook of ["data-flow", "data-ba", "data-method", "data-demo", "업무를 다시 설계하고", "기획한 사람이 만들고"]) assert.ok(h.includes(hook), hook);
+  for (const hook of ["data-film", "제작 노트", "data-ofc", "기획한 사람이 만들고", "/check/", "작동하는 AI까지"]) assert.ok(h.includes(hook), hook);
   assert.match(h, /시뮬레이션 · 가상 데이터/);
   assert.doesNotMatch(readFileSync(P("insights/index.html"), "utf8"), /noindex/);
   assert.match(readFileSync(P("en/insights/index.html"), "utf8"), /noindex/);

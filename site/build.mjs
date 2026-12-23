@@ -2,11 +2,11 @@
 import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ORG, SERVICES, METHOD, WORK, PAINS, BA, DIFF, INDUSTRIES, FOUNDER, FAQ, POSTS, TOPICS } from "./content.mjs";
+import { ORG, SERVICES, WORK, FOUNDER, FAQ, POSTS, TOPICS } from "./content.mjs";
 import { ldJson, articleLd, blogLd, PERSON } from "./schema.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, "..", "public");
-const V = "12"; // 정적 자산 캐시 버전
+const V = "13"; // 정적 자산 캐시 버전
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const MARK = (c = "currentColor") => `<svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="6" fill="none" stroke="${c}" stroke-width="1.5"/><path d="M7 21V12a6 6 0 0 1 12 0v9" fill="none" stroke="${c}" stroke-width="1.5"/><path d="M13 6.5V21" stroke="#9dbbff" stroke-width="1.5"/></svg>`;
 const ARR = '<span class="arr" aria-hidden="true">→</span>';
@@ -96,72 +96,62 @@ ${body}
 const svcName = (s, lang) => (lang === "ko" ? s.ko.name : s.en.name);
 const head = (k, h, id, body = "") => `<div class="sec-head"><div><p class="kicker">${k}</p><h2 class="h2" id="${id}" data-reveal>${h}</h2></div>${body ? `<p class="body" data-reveal>${body}</p>` : ""}</div>`;
 
-// 히어로 시각화 — 입력 → 수집·정리 → AI 처리 → 사람 검토 → 결과. 노드는 키보드로도 고를 수 있다.
-function flowSVG(ko) {
-  const L = ko ? { s: ["요청 메일", "엑셀 자료", "계약 문서"], ss: ["입력", "입력", "입력"], c: ["수집·정리", "자동"], a: ["AI 처리", "분류·요약·초안"], g: "사람 검토", r: "반려 시 되돌림", o: ["주간 보고서", "검토 완료 · 기록 저장"], ok: "승인됨" }
-    : { s: ["Request emails", "Spreadsheets", "Contracts"], ss: ["input", "input", "input"], c: ["Collect & tidy", "automated"], a: ["AI processing", "classify · summarise · draft"], g: "Human review", r: "sent back if rejected", o: ["Weekly report", "reviewed · logged"], ok: "Approved" };
-  const cap = ko ? { src: "입력 — 메일, 엑셀, 문서처럼 흩어진 곳에서 일이 시작됩니다.", collect: "수집·정리 — 정해진 규칙으로 모으고 형식을 맞추는 일은 자동으로.", ai: "AI 처리 — 분류·요약·초안처럼 AI가 잘하는 일만 맡깁니다.", gate: "사람 검토 — 중요한 결과는 사람이 확인하고 승인해야 다음으로 갑니다.", out: "결과 — 승인된 결과만 전달되고, 모든 단계가 기록으로 남습니다." }
-    : { src: "Input — work starts in scattered places: email, spreadsheets, documents.", collect: "Collect & tidy — gathering and formatting by rule happens automatically.", ai: "AI processing — AI takes only what it does well: classifying, summarising, drafting.", gate: "Human review — important results move on only after a person checks and approves them.", out: "Output — only approved results go out, and every step is on record." };
-  const src = L.s.map((s, i) => `<g class="node src" tabindex="0" data-cap="${esc(cap.src)}" data-k="src"><rect x="6" y="${26 + i * 76}" width="136" height="54" rx="10"/><text x="22" y="${50 + i * 76}">${s}</text><text class="sub" x="22" y="${68 + i * 76}">${L.ss[i]}</text></g>`).join("");
-  return `<div class="flow" data-flow>
-<svg viewBox="0 0 560 470" role="group" aria-label="${ko ? "업무 흐름 시각화: 입력이 수집·정리와 AI 처리를 거쳐 사람의 검토 후 결과로 나간다" : "Workflow visualisation: input passes through collection, AI processing and human review before becoming output"}">
-<defs><linearGradient id="fg" gradientUnits="userSpaceOnUse" x1="140" y1="0" x2="470" y2="340"><stop offset="0" stop-color="#9dbbff"/><stop offset="1" stop-color="#2b59e0"/></linearGradient></defs>
-<g class="lyr" data-depth="4">
-  <path class="path live" id="p-s0" d="M142 53 C168 53 166 130 192 130"/><path class="path live" id="p-s1" d="M142 129 C166 129 166 130 192 130"/><path class="path live" id="p-s2" d="M142 205 C168 205 166 130 192 130"/>
-  <path class="path live" id="p-ca" d="M326 130 L380 130"/><path class="path live" id="p-ag" d="M462 170 L462 236"/><path class="path live" id="p-go" d="M462 290 L462 344"/>
-  <path class="path" d="M436 263 C380 263 360 200 392 170" stroke-dasharray="3 5"/><text x="300" y="232" fill="#7e8ba6" font-size="11">${L.r}</text>
-</g>
-<g class="lyr" data-depth="9">
-  ${src}
-  <g class="node collect" tabindex="0" data-cap="${esc(cap.collect)}" data-k="collect"><rect x="192" y="98" width="134" height="64" rx="12"/><text x="208" y="126">${L.c[0]}</text><text class="sub" x="208" y="146">${L.c[1]}</text></g>
-  <g class="node ai" tabindex="0" data-cap="${esc(cap.ai)}" data-k="ai"><rect class="ring" x="380" y="90" width="164" height="80" rx="14"/><rect x="380" y="90" width="164" height="80" rx="14"/><text x="398" y="124">${L.a[0]}</text><text class="sub" x="398" y="146">${L.a[1]}</text></g>
-  <g class="node gate" tabindex="0" data-cap="${esc(cap.gate)}" data-k="gate"><path d="M462 236 L489 263 L462 290 L435 263 Z"/><text x="500" y="268">${L.g}</text></g>
-  <g class="node out" tabindex="0" data-cap="${esc(cap.out)}" data-k="out"><rect x="192" y="344" width="352" height="100" rx="14"/><text x="214" y="380">${L.o[0]}</text><text class="sub" x="214" y="402">${L.o[1]}</text><text class="ok" x="214" y="426">✓ ${L.ok}</text>
-    <rect x="390" y="366" width="130" height="8" rx="4" fill="#e1e3e9"/><rect x="390" y="384" width="96" height="8" rx="4" fill="#e1e3e9"/><rect x="390" y="402" width="112" height="8" rx="4" fill="#e1e3e9"/></g>
-  <g class="toks"></g>
-</g>
-</svg>
-<p class="flow-cap" aria-live="polite"><span class="cap">${cap.src}</span><span class="tag">${ko ? "시각화 · 예시" : "illustration"}</span></p>
-</div>`;
-}
-
-// 실제 Studio Demo 화면 캡처(가상 데이터로 움직이는 화면)
-const SHOTS = {
-  "lounge-desk": ["3D 라운지 · 책상 시점", "3D lounge · desk view"], lounge: ["3D 라운지 · 전경", "3D lounge · overview"], "lounge-window": ["3D 라운지 · 창가", "3D lounge · window"],
-  "lounge-top": ["3D 라운지 · 위에서", "3D lounge · top"], floor: ["모델하우스 평면", "Model house floor"], board: ["프로젝트 진행 보드", "Project board"],
-  studio: ["프로젝트 스튜디오", "Project Studio"], console: ["운영 관제 콘솔(초기판)", "Operations console (first edition)"],
-};
-const shot = (k, ko, cls = "", big = false) => `<img${cls ? ` class="${cls}"` : ""} src="/assets/shots/${k}${big ? "" : "-s"}.webp" ${big ? `srcset="/assets/shots/${k}-s.webp 640w, /assets/shots/${k}.webp 1440w" sizes="(max-width: 700px) 90vw, 60vw" ` : ""}width="${big ? 1440 : 640}" height="${big ? 900 : 400}" loading="lazy" decoding="async" alt="${SHOTS[k][ko ? 0 : 1]}">`;
-
 const pages = {};
 
+// 홈 — 한 편의 영화 「일요일 밤의 불빛」. 장면의 시각·서류는 모두 가상이다. 3D: studio-src/film.js · 자막/승인: public/assets/film-ui.js
+const FILM = {
+  ko: {
+    slug: ["실외. 도심. 일요일 밤", "실내. 사무실. 같은 시각", "실내. 서류 속. 시간이 달린다", "정지", "되감기. 금요일 오후 5시", "실내. 문 앞. 금요일 오후 5시 4분", "실외. 도심"],
+    h1: "일요일 밤 11시 47분,<br>불이 하나 켜져 있습니다.", lede: "아뜰리에 AX는 저 불을 끄는 일을 합니다.<br>끊긴 업무를 잇고, 작동하는 AI까지 만듭니다.",
+    play: "이야기 재생", stop: "멈춤", skip: "건너뛰기", approve: "승인하고 보내기", late: "지금 승인하기", note: "설명을 위한 가상의 장면입니다. 서류와 숫자는 지어낸 것입니다.",
+  },
+  en: {
+    slug: ["EXT. CITY. SUNDAY NIGHT", "INT. OFFICE. SAME TIME", "INT. INSIDE THE PAPERWORK. TIME RUNS", "FREEZE", "REWIND. FRIDAY, 5 PM", "INT. AT THE DOOR. FRIDAY, 5:04 PM", "EXT. CITY"],
+    h1: "Sunday, 11:47 pm.<br>One light is still on.", lede: "Atelier AX turns that light off.<br>We connect broken work and build the AI that runs it.",
+    play: "Play the story", stop: "Pause", skip: "Skip", approve: "Approve and send", late: "Approve now", note: "A fictional scene for explanation. The documents and figures are invented.",
+  },
+};
 pages.home = (lang) => {
-  const ko = lang === "ko", ba = ko ? BA.k : BA.e, f = ko ? FOUNDER.k : FOUNDER.e;
-  const lane = (rows, who) => `<ol class="lane">${rows.map(([w, b, d], i) => `<li style="--i:${i}"><div class="step${w === "person" ? " hand" : ""}"><span class="who ${w}">${who[w]}</span><b>${b}</b><span class="d">${d}</span></div></li>`).join("")}</ol>`;
-  const sum = (rows) => `<p class="ba-sum">${rows.map(([k, v]) => `<span>${k} <i>${v}</i></span>`).join("")}</p>`;
-  return layout({ lang, page: "", title: ko ? "아뜰리에 AX — 업무를 다시 설계하고, 작동하는 AI까지" : "Atelier AX — Redesign the work. Ship AI that runs.",
+  const ko = lang === "ko", F = FILM[lang], contact = path(lang, "contact"), svc = (id) => SERVICES.find((s) => s.id === id);
+  // 장면 안의 글: [시작, 끝, 모양, 내용, 조건]
+  const b = (a, z, cls, html, when = "") => `<div class="bt ${cls}" data-in="${a}" data-out="${z}"${when ? ` data-when="${when}"` : ""}>${html}</div>`;
+  const sub = (a, z, t, when) => b(a, z, "sub", `<p>${t}</p>`, when), big = (a, z, t, cls = "") => b(a, z, `big ${cls}`, `<p>${t}</p>`);
+  const sc = (n, a, z, inner, lazy = true) => `<div class="sc" id="s${n}"><img class="sc-still" src="/assets/film/${n}.webp" width="1600" height="900" alt="" ${lazy ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"><p class="slug bt" data-in="${a}" data-out="${z}"><b>S#${n}</b>${F.slug[n - 1]}</p>${inner}</div>`;
+  const note = (n, img, id, t, d) => { const s = svc(id), x = ko ? s.k : s.e; return `<li class="mk-r" data-reveal><figure><img src="${img}" width="1600" height="900" loading="lazy" decoding="async" alt=""></figure><div><p class="mk-n">${n}</p><h3>${t}</h3><p class="mk-d">${d}</p><p class="mk-o">${x.out.slice(0, 3).join(" · ")}</p><a class="link" href="${path(lang, id === "pr" ? "pr" : "services")}${id === "pr" ? "" : "#" + id}">${svcName(s, lang)} ${ARR}</a></div></li>`; };
+  return layout({ lang, page: "", title: ko ? "아뜰리에 AX — 끊긴 업무를 잇고, 작동하는 AI까지" : "Atelier AX — We connect broken work and ship AI that runs",
     desc: ko ? "아뜰리에 AX는 기업의 업무를 진단하고 AI와 자동화를 결합해 실제로 운영할 수 있는 시스템으로 구현하는 서울의 독립 AX 컨설팅 스튜디오입니다." : "Atelier AX is an independent AX consulting studio in Seoul that diagnoses how work is done and builds AI and automation into systems that actually run.",
     body: `
-<section class="hero cine" data-cine>
-  <canvas class="hero-fx" aria-hidden="true"></canvas><div class="grain" aria-hidden="true"></div><span class="lb t" aria-hidden="true"></span><span class="lb b" aria-hidden="true"></span>
-  <div class="wrap">
-  <div>
-    <p class="kicker" data-rise style="--d:.55s">${ko ? "독립 AX 컨설팅 스튜디오 · 서울" : "Independent AX consulting studio · Seoul"}</p>
-    <h1 class="display">${(ko ? ["업무를 다시", "설계하고,", "<span class=\"grad\">작동하는 AI까지.</span>"] : ["Redesign the work.", "<span class=\"grad\">Ship AI that runs.</span>"]).map((l, i) => `<span class="ln"><span style="--d:${(0.7 + i * 0.14).toFixed(2)}s">${l}</span></span>`).join("")}</h1>
-    <p class="lede" data-rise style="--d:1.25s">${ko ? "아뜰리에 AX는 기업의 업무를 진단하고, AI와 자동화를 결합해 실제로 운영할 수 있는 시스템으로 구현하는 독립 AX 컨설팅 스튜디오입니다." : "Atelier AX is an independent AX consulting studio. We diagnose how your work is done, then combine AI and automation into systems your team can actually run."}</p>
-    <p class="motto" data-rise style="--d:1.4s">${ko ? "기획한 사람이 만들고, 만든 사람이 설명합니다." : "The person who designs it builds it — and explains it."}</p>
-    <div class="ctas" data-rise style="--d:1.55s"><a class="btn" href="${path(lang, "contact")}" data-magnet>${ko ? "상담 신청하기" : "Start a conversation"} ${ARR}</a><a class="btn ghost" href="/office/">${ko ? "운영실 보기" : "See the operations room"}</a></div>
-    <p class="hero-ck" data-rise style="--d:1.7s"><a href="${path(lang, "check")}">${ko ? "우리 회사 AX 준비도 2분 점검" : "Check your AX readiness in 2 minutes"} ${ARR}</a></p>
-  </div>
-  <div class="hero-vis" data-rise style="--d:1.1s"><figure class="hf hf1" data-depth="22" aria-hidden="true">${shot("lounge-desk", ko)}<figcaption>${ko ? "3D 라운지" : "3D lounge"}</figcaption></figure><figure class="hf hf2" data-depth="34" aria-hidden="true">${shot("board", ko)}<figcaption>${ko ? "진행 보드" : "Project board"}</figcaption></figure>${flowSVG(ko)}</div>
-</div>
-  <a class="cue" href="#reel" data-rise style="--d:2s"><i aria-hidden="true"></i>${ko ? "스크롤" : "Scroll"}</a>
-</section>
+<section class="film" data-film aria-label="${ko ? "아뜰리에 AX 이야기" : "The Atelier AX story"}"><div class="film-stage">
+  <canvas aria-hidden="true"></canvas><div class="film-veil" aria-hidden="true"></div><div class="film-fade" aria-hidden="true"></div>
+  ${sc(1, 0, 0.105, b(0, 0.105, "open", `<h1>${F.h1}</h1><p class="lede">${F.lede}</p><div class="ctas"><button type="button" class="btn light" data-start>${F.play}<span class="tri" aria-hidden="true"></span></button><a class="btn ghost" href="${contact}">${ko ? "상담 신청하기" : "Start a conversation"} ${ARR}</a></div>`) + sub(0.12, 0.195, ko ? "내일 아침 9시, 주간 보고가 있습니다." : "The weekly report is due at nine tomorrow."), false)}
+  ${sc(2, 0.215, 0.335, sub(0.222, 0.274, ko ? "지점 여섯 곳에서 엑셀이 왔습니다. 양식도 여섯 가지입니다." : "Six branches sent spreadsheets, in six different formats.") + sub(0.28, 0.335, ko ? "모으고, 붙이고, 다시 셉니다. 지난주에도 그랬습니다." : "Collect, paste, recount. Same as last week."))}
+  ${sc(3, 0.35, 0.445, big(0.352, 0.388, ko ? "최종." : "final.", "cut") + big(0.388, 0.418, ko ? "최종_2." : "final_2.", "cut") + big(0.418, 0.446, ko ? "진짜최종." : "REAL_final.", "cut"))}
+  ${sc(4, 0.455, 0.565, big(0.46, 0.508, ko ? "일이 많아서가 아닙니다." : "There isn't too much work.") + big(0.512, 0.565, ko ? "일이 <em>끊겨</em> 있어서입니다." : "The work is <em>broken apart.</em>"))}
+  ${sc(5, 0.575, 0.712, sub(0.582, 0.64, ko ? "그래서 먼저, 일이 흐르는 길을 그립니다." : "So first, we draw the path the work should take.") + sub(0.646, 0.712, ko ? "모으고, 맞추고, 초안을 쓰는 일은 AI가 맡습니다." : "Collecting, matching and drafting go to the AI."))}
+  ${sc(6, 0.725, 0.86, b(0.738, 0.866, "gate", `<p>${ko ? "여기서 AI는 멈춥니다.<br>보낼지는 사람이 정합니다." : "Here, the AI stops.<br>A person decides whether it goes."}</p><button type="button" class="btn light" data-approve>${F.approve}</button>`, "no") + b(0.725, 0.866, "gate", `<p class="stamp" data-stamp>${ko ? "승인 · 담당자 · 17:04" : "Approved · owner · 17:04"}</p><p class="s">${ko ? "누가 언제 통과시켰는지, 기록이 남습니다." : "Who approved it, and when, stays on record."}</p>`, "yes"))}
+  ${sc(7, 0.885, 1.01, sub(0.89, 0.93, ko ? "금요일 오후 5시 5분. 불이 꺼졌습니다." : "Friday, 5:05 pm. The light goes out.", "yes")
+    + b(0.955, 1.01, "end day", `<h2>${ko ? "월요일 오전 9시.<br>보고서는 이미<br>도착해 있습니다." : "Monday, nine sharp.<br>The report is<br>already there."}</h2><p class="lede">${ko ? "일이 끊기지 않게. 아뜰리에 AX" : "So work never breaks. Atelier AX"}</p><div class="ctas"><a class="btn" href="${contact}">${ko ? "상담 신청하기" : "Start a conversation"} ${ARR}</a><a class="btn ghost" href="#making">${ko ? "어떻게 만드는지 보기" : "See how it is made"}</a></div>`, "yes")
+    + b(0.892, 1.01, "end", `<h2>${ko ? "불은 아직<br>켜져 있습니다." : "The light is<br>still on."}</h2><p class="lede">${ko ? "승인이 없어 보고서가 나가지 않았습니다.<br>저희가 만드는 시스템도 똑같이 멈춥니다." : "No one approved it, so nothing was sent.<br>The systems we build stop the same way."}</p><div class="ctas"><button type="button" class="btn light" data-approve>${F.late}</button></div>`, "no"))}
+  <div class="film-hud"><p class="film-clock" data-clock aria-hidden="true"></p><div class="film-ctl"><button type="button" data-play aria-pressed="false" aria-label="${ko ? "영화 자동 재생" : "Play the film automatically"}"><i aria-hidden="true"></i><span class="p">${F.play}</span><span class="q">${F.stop}</span></button><a href="#making" data-skip>${F.skip}</a></div><p class="film-note">${F.note}</p></div>
+  <div class="film-bar" aria-hidden="true"><i></i></div>
+</div></section>
+
+<section class="mk" id="making" aria-labelledby="h-mk"><div class="wrap">
+  <div class="mk-h"><p class="slug"><b>${ko ? "제작 노트" : "MAKING OF"}</b></p><h2 class="h2" id="h-mk">${ko ? "방금 본 장면은,<br>이렇게 만듭니다." : "How each scene<br>is actually made."}</h2></div>
+  <ol class="mk-l">
+    ${note("S#5", "/assets/film/n1.webp", "strategy", ko ? "길을 그립니다" : "Draw the path", ko ? "누가 무엇을 받아 어디로 넘기는지 끝까지 따라가 봅니다. 끊긴 자리가 보이면, 무엇부터 이을지 근거를 갖고 정합니다." : "We follow who receives what and where it goes next, all the way through. Once the breaks are visible, we decide what to connect first, with evidence.")}
+    ${note("S#5", "/assets/film/n2.webp", "automation", ko ? "여섯 줄을 한 줄로 만듭니다" : "Turn six lines into one", ko ? "메일과 엑셀에서 자료를 모으고, 형식을 맞추고, 초안을 쓰는 반복 구간을 자동화합니다. 실행마다 기록이 남습니다." : "We automate the repetitive stretch: gathering from mail and spreadsheets, matching formats, writing the draft. Every run leaves a record.")}
+    ${note("S#2", "/assets/film/n3.webp", "engineering", ko ? "맞는 도구가 없으면 만듭니다" : "Build the tool that is missing", ko ? "사는 도구로 풀리지 않는 자리가 있습니다. 그때는 화면부터 서버까지 직접 만들어 넘겨드립니다." : "Some gaps can't be closed with a product off the shelf. We build those ourselves, from screen to server, and hand them over.")}
+    ${note("S#6", "/assets/film/n4.webp", "governance", ko ? "문을 세웁니다" : "Put up the door", ko ? "AI가 어디서 멈추고, 누가 어떤 기준으로 통과시키는지 정합니다. 틀렸을 때 되돌리는 방법도 함께 만듭니다." : "We decide where the AI stops, who lets it through and on what criteria, and how to roll back when it is wrong.")}
+    ${note(ko ? "예고편" : "TRAILER", "/assets/film/n5.webp", "pr", ko ? "다음 이야기는 회사의 목소리" : "Next, your company's voice", ko ? "소식 하나를 매체마다 다른 글로 옮기는 AI PR 스튜디오입니다. 파일럿 참여 회사를 모집하고 있습니다." : "AI PR Studio turns one piece of news into the right form for each channel. We are recruiting pilot companies.")}
+  </ol>
+</div></section>
+
 <section class="ofc" aria-labelledby="h-ofc"><div class="wrap">
   <div class="ofc-head">
-    <div><p class="kicker">${ko ? "운영실 · 시연" : "The operations room · demo"}</p>
-    <h2 class="h2" id="h-ofc">${ko ? "김유빈 AI가<br>아뜰리에를 운영합니다." : "Yubin's AI<br>runs the studio."}</h2></div>
-    <p class="body">${ko ? "8개 AI 부서가 각자의 일을 처리하고, 김유빈 AI가 보고를 모아 대표에게 올립니다. 결정은 사람이 합니다. 같은 보드를 내 업무판으로 바로 쓸 수 있습니다." : "Eight AI departments work their own lists. Yubin's AI collects their reports and hands them to the founder, who makes the decisions. The same board works as your own task board."}</p>
+    <div><p class="slug"><b>${ko ? "촬영 현장" : "ON SET"}</b></p>
+    <h2 class="h2" id="h-ofc">${ko ? "이 회사도<br>그렇게 일합니다." : "This studio<br>works that way too."}</h2></div>
+    <p class="body">${ko ? "김유빈 AI가 여덟 개 AI 부서에 일을 나누고, 보고를 모아 대표에게 올립니다. 결정은 사람이 합니다. 같은 보드를 내 업무판으로 바로 쓸 수 있습니다." : "Yubin's AI hands work to eight AI departments, collects their reports and brings them to the founder, who decides. The same board works as your own task board."}</p>
   </div>
   <div class="ofc-frame" data-ofc><div class="ofc-bar"><span class="live">${ko ? "시뮬레이션 · 가상 데이터" : "Simulation · synthetic data"}</span><span>atelier / office</span><a href="/office/">${ko ? "크게 보기" : "Open full view"} ${ARR}</a></div>
     <div class="ofc-view"><iframe src="/office/?embed=1" title="${ko ? "김유빈 AI 운영실 시연 — 8개 AI 부서 보드" : "Operations room demo — eight AI departments"}" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></div>
@@ -169,163 +159,19 @@ pages.home = (lang) => {
   <p class="ofc-note">${ko ? "부서·과제는 아뜰리에 AX 2027 사업계획안이며 실적이 아닙니다. 내 업무판의 기록은 사용하는 브라우저에만 저장됩니다." : "Departments and tasks come from Atelier AX's 2027 plan, not results. Your own board is saved only in your browser."}</p>
 </div></section>
 
-<section class="strip" aria-label="${ko ? "서비스 요약" : "Services at a glance"}"><div class="wrap"><ul>${SERVICES.filter((s) => !s.pilot).map((s) => `<li><b>${svcName(s, lang)}</b>${ko ? s.k.short : s.e.short}</li>`).join("")}</ul></div></section>
-
-<section class="reel" id="reel" aria-label="${ko ? "하는 일" : "What we do"}"><div class="reel-track">${[0, 1].map((k) => `<ul${k ? ' aria-hidden="true"' : ""}>${(ko ? ['업무 진단', '프로세스 재설계', '워크플로 자동화', 'AI 에이전트', '사람의 승인 관문', '검증 기록', '운영과 개선'] : ['Process diagnosis', 'Workflow redesign', 'Automation', 'AI agents', 'Human approval gates', 'Verified records', 'Operate & improve']).map((x, i) => `<li data-peek="${["board", "floor", "console", "lounge-desk", "lounge", "board", "lounge-window"][i]}">${x}</li>`).join("")}</ul>`).join("")}</div></section>
-
-<section class="mani" data-mani aria-labelledby="h-mani"><div class="mani-pin"><div class="wrap">
-  <p class="kicker">${ko ? "관점" : "Point of view"}</p>
-  <h2 class="mani-t" id="h-mani">${(ko ? "흩어진 메일과 엑셀, 반복되는 확인과 전달. 그 사이에서 사라지는 시간을 *하나의 *흐름으로 다시 설계합니다. *AI는 *실행하고, *사람은 *승인하며, 모든 단계가 *기록으로 남습니다." : "Scattered emails and spreadsheets, endless checking and handing over. We redesign the time lost in between into *one *flow. *AI *executes, *people *approve, and every step stays *on *record.").split(" ").map((w) => `<span class="w${w.startsWith("*") ? " em" : ""}">${w.replace(/^\*/, "")}</span>`).join(" ")}</h2>
-  <ul class="figs">${(ko ? [["4", "서비스 영역"], ["6", "단계로 나눈 업무 흐름"], ["4", "사람이 승인하는 관문"], ["1", "처음부터 끝까지 맡는 사람"]] : [["4", "service areas"], ["6", "stages in the workflow"], ["4", "human approval gates"], ["1", "person from start to finish"]]).map(([n, t]) => `<li><b data-count="${n}">${n}</b><span>${t}</span></li>`).join("")}</ul>
-  <p class="figs-note">${ko ? "6단계·4관문은 Studio Demo에서 확인할 수 있는 업무 구조입니다." : "The six stages and four gates are the workflow structure you can inspect in the Studio Demo."}</p>
-</div></div></section>
-
-<section class="gap" aria-labelledby="h-gap"><div class="wrap">
-  <div class="gap-head">
-    <p class="kicker">${ko ? "관점 · ‘대수면 이론’에 대한 답" : "Point of view · on the “great sleep” theory"}</p>
-    <h2 class="h2" id="h-gap">${ko ? "모델은 기다리면 좋아집니다.<br>일은 기다려도 바뀌지 않습니다." : "Models improve while you wait.<br>Your work does not."}</h2>
-  </div>
-  <figure class="gap-fig" data-reveal>
-    <svg viewBox="0 0 640 300" role="img" aria-label="${ko ? "개념도: 가파르게 오르는 모델 성능 곡선과 거의 평평한 현장 적용 곡선, 그 사이의 격차" : "Concept: a steep model-capability curve, a nearly flat adoption curve, and the gap between them"}">
-      <defs><linearGradient id="gapf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b59e0" stop-opacity=".16"/><stop offset="1" stop-color="#2b59e0" stop-opacity=".02"/></linearGradient></defs>
-      <path d="M40 262 H612" stroke="#cdd2dc" stroke-width="1"/>
-      <path class="gap-area" d="M40 250 C 220 236, 380 150, 600 40 L 600 218 C 420 226, 240 240, 40 252 Z" fill="url(#gapf)"/>
-      <path class="gap-a" d="M40 250 C 220 236, 380 150, 600 40" fill="none" stroke="#2b59e0" stroke-width="2.5" stroke-linecap="round"/>
-      <path class="gap-b" d="M40 252 C 240 240, 420 226, 600 218" fill="none" stroke="#0e1626" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/>
-      <path d="M600 52 V206" stroke="#8a7444" stroke-width="1" stroke-dasharray="3 4"/>
-      <text x="586" y="34" text-anchor="end" class="gap-t b">${ko ? "모델 성능" : "Model capability"}</text>
-      <text x="586" y="240" text-anchor="end" class="gap-t">${ko ? "현장 적용" : "Real adoption"}</text>
-      <text x="590" y="136" text-anchor="end" class="gap-t m">${ko ? "격차 = 아뜰리에의 자리" : "The gap = our work"}</text>
-      <text x="40" y="286" class="gap-t s">${ko ? "개념도 · 수치가 아닙니다" : "Concept only · not data"}</text>
-    </svg>
-  </figure>
-  <div class="gap-cols">
-    <div class="gap-col" data-reveal><p class="gap-k">${ko ? "빨리 낡는 것 — 기다려도 되는 것" : "Depreciates fast — fine to wait"}</p>
-      <ul>${(ko ? ["프롬프트 문장 요령", "도구별 버튼과 우회법", "특정 모델에만 있는 기능"] : ["Prompt phrasing tricks", "Tool-specific buttons and workarounds", "Features tied to one model"]).map((x) => `<li>${x}</li>`).join("")}</ul></div>
-    <div class="gap-col on" data-reveal><p class="gap-k">${ko ? "복리로 쌓이는 것 — 지금 만들어야 하는 것" : "Compounds — build it now"}</p>
-      <ul>${(ko ? ["업무 지도 · 누가, 언제, 무엇을", "규칙과 예외 목록", "데이터 구조와 최신본 기준", "승인 관문과 실행 기록", "모델을 바꿔도 남는 설계"] : ["A map of the work: who, when, what", "Rules and the list of exceptions", "Data structure and a single source of truth", "Approval gates and run records", "A design that survives a model change"]).map((x) => `<li>${x}</li>`).join("")}</ul></div>
-  </div>
-  <p class="gap-end">${ko ? "아뜰리에 AX는 오른쪽을 만듭니다. 모델과 현장 사이의 격차가 우리가 메우는 자리입니다." : "Atelier AX builds the right-hand column. The gap between the model and the floor is the work we do."} ${ko ? `<a href="/insights/great-sleep-theory-gap/">칼럼 읽기 ${ARR}</a>` : ""}</p>
-  <div class="gap-cta"><a class="btn" href="${path(lang, "check")}" data-magnet>${ko ? "우리 회사 격차 재 보기" : "Measure our gap"} ${ARR}</a><span class="meta">${ko ? "질문 10개 · 약 2분 · 응답은 전송되지 않습니다" : "10 questions · about 2 minutes · nothing is sent"}</span></div>
+<section class="crd" aria-labelledby="h-crd"><div class="wrap">
+  <h2 id="h-crd">${ko ? "기획한 사람이 만들고,<br>만든 사람이 설명합니다." : "The person who designs it<br>builds it, and explains it."}</h2>
+  <dl>${(ko ? [["진단", "김유빈"], ["설계", "김유빈"], ["구현", "김유빈"], ["설명", "김유빈"], ["승인", "당신"], ["특별출연", "주간보고_진짜최종(2).xlsx"]] : [["Diagnosis", "Yubin Kim"], ["Design", "Yubin Kim"], ["Build", "Yubin Kim"], ["Explanation", "Yubin Kim"], ["Approval", "You"], ["Special appearance", "weekly_REALfinal(2).xlsx"]]).map(([k, v], i) => `<div data-reveal style="--i:${i}"><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+  <p class="crd-p">${ko ? "아뜰리에 AX는 2026년 서울에서 시작한 1인 스튜디오입니다. 첫 대화를 나눈 사람이 끝까지 맡습니다." : "Atelier AX is a one-person studio founded in Seoul in 2026. The person you first speak to stays to the end."} <a href="${path(lang, "about")}">${ko ? "회사 소개" : "About the studio"} ${ARR}</a></p>
 </div></section>
 
-<section class="zp" data-zp aria-labelledby="h-zp"><div class="zp-head wrap"><p class="kicker">${ko ? "작업 화면" : "On screen"}</p><h2 class="h2" id="h-zp">${ko ? "설명보다 먼저,<br>실제로 움직이는 화면." : "Before the explanation,<br>a screen that actually runs."}</h2></div>
-<div class="zp-pin">
-  ${[['lounge-desk', 4], ['board', 5], ['floor', 6], ['lounge-window', 5], ['console', 6], ['studio', 8], ['lounge-top', 9]].map(([k, z], i) => `<figure class="zp-i zp-${i}" style="--z:${z}"><div class="zp-in">${shot(k, ko, "", true)}<figcaption>${SHOTS[k][ko ? 0 : 1]}</figcaption></div></figure>`).join("")}
-  <p class="zp-note">${ko ? "Studio Demo 실제 화면 · 시뮬레이션 · 가상 데이터" : "Actual Studio Demo screens · simulation · synthetic data"}</p>
-</div><div class="zp-sp" aria-hidden="true"></div></section>
-
-<section class="sec" aria-labelledby="h-pain"><div class="wrap">
-  ${head(ko ? "문제" : "The problem", ko ? "AI 도구는 늘었는데, 일하는 방식은 그대로입니다" : "More AI tools. The same way of working.", "h-pain", ko ? "대부분의 비효율은 기술이 없어서가 아니라, 업무가 끊긴 채 사람 손으로 이어지기 때문에 생깁니다." : "Most inefficiency is not a lack of technology. It comes from work that is broken into pieces and stitched together by hand.")}
-  <div class="pains">${PAINS.map((p, i) => { const [h, b] = ko ? p.k : p.e; return `<article class="pain" data-reveal style="transition-delay:${i * 60}ms">${ICON[p.icon]}<h3 class="h3">${h}</h3><p>${b}</p></article>`; }).join("")}</div>
-  <div class="ba" data-ba>
-    <div class="ba-top"><h3 class="h3">${ba.title}</h3><div class="seg" role="tablist" aria-label="${ko ? "비교" : "Compare"}"><button role="tab" id="tb-b" aria-controls="ba-b" aria-selected="true">${ba.before}</button><button role="tab" id="tb-a" aria-controls="ba-a" aria-selected="false" tabindex="-1">${ba.after}</button></div></div>
-    <div class="ba-panel show" id="ba-b" role="tabpanel" aria-labelledby="tb-b">${lane(ba.b, ba.who)}${sum(ba.sumB)}</div>
-    <div class="ba-panel" id="ba-a" role="tabpanel" aria-labelledby="tb-a" hidden>${lane(ba.a, ba.who)}${sum(ba.sumA)}</div>
-    <p class="note" style="margin-top:14px">${ba.note}</p>
-  </div>
+<section class="last" aria-labelledby="h-last"><img src="/assets/film/last.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async"><div class="wrap">
+  <h2 id="h-last">${ko ? "당신의 일요일 밤은<br>몇 시에 끝나나요?" : "When does your<br>Sunday night end?"}</h2>
+  <p class="lede">${ko ? "모델은 기다리면 좋아집니다. 일은 기다려도 바뀌지 않습니다.<br>어디가 끊겨 있는지 2분이면 확인할 수 있습니다." : "Models improve while you wait. Your work does not.<br>It takes two minutes to see where yours is broken."}</p>
+  <div class="ctas"><a class="btn light" href="${path(lang, "check")}">${ko ? "우리 회사 점검하기" : "Check our company"} ${ARR}</a><a class="btn ghost" href="${contact}">${ko ? "상담 신청하기" : "Start a conversation"}</a>${ko ? `<a class="last-a" href="/insights/great-sleep-theory-gap/">왜 기다리면 안 되는지, 칼럼 읽기</a>` : ""}</div>
+  <p class="last-n">${ko ? "아뜰리에 AX는 법률 자문이나 법률 사무를 제공하지 않으며 고객의 법률적·전문적 판단을 대신하지 않습니다." : "Atelier AX does not provide legal advice or legal services and does not replace a client's legal or professional judgement."}</p>
 </div></section>
-
-<section class="sec white" aria-labelledby="h-diff"><div class="wrap diff">
-  <div class="quote"><p class="kicker">${ko ? "1인 전문 스튜디오" : "A one-person studio"}</p><p class="big" id="h-diff"><span class="fill" data-fill>${ko ? "작게 일하기 때문에,<br>끝까지 책임질 수 있습니다." : "Because we work small,<br>we can own it end to end."}</span></p><span class="meta">${ko ? "규모를 부풀리지 않습니다. 대신 한 사람이 처음부터 끝까지 맡습니다." : "We do not inflate our size. One person takes the work from start to finish."}</span></div>
-  <ol>${DIFF.map((d, i) => { const [h, b] = ko ? d.k : d.e; return `<li data-reveal><span class="num">0${i + 1}</span><h3 class="h3">${h}</h3><p>${b}</p></li>`; }).join("")}</ol>
-</div></section>
-
-<section class="sec svc-sec" aria-labelledby="h-svc"><div class="hs" data-hs><div class="hs-pin"><div class="wrap">
-  ${head(ko ? "서비스" : "Services", ko ? "진단에서 운영까지 이어지는 서비스" : "Connected services, from diagnosis to operation", "h-svc", ko ? "어느 단계에서든 시작할 수 있고, 필요한 다음 단계로 자연스럽게 이어집니다." : "Start at any stage; each one leads naturally into the next.")}</div>
-  <div class="hs-view" tabindex="-1"><div class="svc-grid hs-track">${SERVICES.map((s, i) => { const c = ko ? s.k : s.e; return `<a class="card" href="${path(lang, "services")}#${s.id}" data-light data-tilt><div class="top-row"><span class="num">0${i + 1}</span>${s.pilot ? `<span class="pilot">${ko ? "신규 · 파일럿 모집" : "New · pilot"}</span>` : ""}</div><h3 class="h3">${svcName(s, lang)}</h3>${ko ? `<p class="en-name">${s.en.name}</p>` : ""}
-    <dl><div><dt>${ko ? "문제" : "Problem"}</dt><dd>${c.problem}</dd></div><div><dt>${ko ? "하는 일" : "We do"}</dt><dd>${c.work.slice(0, 3).join(" · ")}</dd></div><div><dt>${ko ? "산출물" : "You get"}</dt><dd>${c.out.join(" · ")}</dd></div></dl>
-    <span class="go">${ko ? "자세히 보기" : "Details"} ${ARR}</span></a>`; }).join("")}</div></div>
-  <div class="wrap hs-foot" aria-hidden="true"><span class="hs-bar"><i></i></span><span class="hs-count"><b>01</b> / 0${SERVICES.length}</span><span class="hs-hint">${ko ? "스크롤하면 옆으로 넘어갑니다" : "Scroll to move across"}</span></div>
-</div></div></section>
-
-<section class="sec bento-sec" aria-labelledby="h-bento"><div class="wrap">
-  ${head(ko ? "작동 방식" : "How it works", ko ? "AI가 맡는 일, 사람이 정하는 일" : "What AI takes on. What people decide.", "h-bento", ko ? "아래 화면은 모두 설명을 위한 예시입니다. 실제 화면은 업무와 기존 시스템에 맞춰 설계합니다." : "Every screen below is an illustration. Real screens are designed around your work and existing systems.")}
-  <div class="bento" data-bento>
-    <article class="bx inbox" data-reveal><header><span class="tag">${ko ? "분류" : "Sort"}</span><h3 class="h3">${ko ? "메일은 AI가 먼저 읽고 나눕니다" : "AI reads and sorts the inbox first"}</h3></header>
-      <ul class="mails">${(ko ? [["거래처 A", "11월 납품분 견적 요청", "견적", "q"], ["법무 담당", "계약서 수정본 검토 부탁드립니다", "계약", "c"], ["고객 B", "배송 일정 문의", "문의", "a"], ["재무팀", "월말 정산 자료 전달", "정산", "s"], ["거래처 C", "12월 단가 변경 안내", "견적", "q"]] : [["Supplier A", "Quote request for November delivery", "Quote", "q"], ["Legal", "Please review the contract revision", "Contract", "c"], ["Client B", "Question about delivery dates", "Enquiry", "a"], ["Finance", "Month-end settlement files", "Finance", "s"], ["Supplier C", "Price change from December", "Quote", "q"]]).map(([w, t, g, c], i) => `<li style="--i:${i}"><i class="av">${w.slice(0, 1)}</i><span><b>${w}</b><em>${t}</em></span><mark class="${c}">${g}</mark></li>`).join("")}</ul>
-      <p class="ex">${ko ? "예시 화면" : "Illustration"}</p></article>
-    <article class="bx approve" data-reveal><header><span class="tag">${ko ? "승인" : "Approve"}</span><h3 class="h3">${ko ? "중요한 결과는 사람이 승인합니다" : "People approve what matters"}</h3></header>
-      <div class="ap-card"><span class="ap-t">${ko ? "주간 실적 보고서" : "Weekly report"}</span><span class="ap-s">${ko ? "AI 초안 · 검토 대기" : "AI draft · awaiting review"}</span><span class="ap-btn"><b>${ko ? "승인하기" : "Approve"}</b><b>✓ ${ko ? "승인됨" : "Approved"}</b></span><i class="ap-cur" aria-hidden="true"></i></div></article>
-    <article class="bx sum" data-reveal><header><span class="tag">${ko ? "요약" : "Summarise"}</span><h3 class="h3">${ko ? "긴 문서는 요약과 초안으로" : "Long documents become summaries"}</h3></header>
-      <div class="doc"><i></i><i></i><i class="hl"></i><i></i><i class="hl"></i><i></i></div><p class="typed" data-type="${ko ? "요약: 납기 2주 연장 요청, 단가는 유지, 회신 기한 금요일." : "Summary: two-week extension requested, price unchanged, reply by Friday."}"></p></article>
-    <article class="bx ring" data-reveal><header><span class="tag">${ko ? "검증" : "Verify"}</span><h3 class="h3">${ko ? "검사는 숨기지 않고 기록합니다" : "Checks are recorded, not hidden"}</h3></header>
-      <div class="rg"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="t" cx="60" cy="60" r="50"/><circle class="v" cx="60" cy="60" r="50"/></svg><span class="rg-n"><b data-ring>0</b>/10<small>${ko ? "통과" : "passed"}</small></span></div>
-      <p class="rg-l"><span class="ok">● ${ko ? "통과" : "pass"}</span><span class="bad">● ${ko ? "실패 → 재검사" : "fail → re-check"}</span><span class="un">○ ${ko ? "미검증" : "unverified"}</span></p></article>
-    <article class="bx log" data-reveal><header><span class="tag">${ko ? "기록" : "Log"}</span><h3 class="h3">${ko ? "모든 실행이 로그로 남습니다" : "Every run leaves a log"}</h3></header>
-      <ol class="term" data-term>${(ko ? [["09:00:02", "수집", "지점 12곳 자료 수신"], ["09:00:05", "정리", "형식 통일 · 누락 2건 표시"], ["09:00:09", "AI", "요약 초안 생성"], ["09:01:40", "승인", "담당자 확인 완료"], ["09:01:41", "발송", "보고서 전달 · 기록 저장"]] : [["09:00:02", "collect", "files from 12 branches"], ["09:00:05", "tidy", "format unified · 2 gaps flagged"], ["09:00:09", "AI", "summary draft written"], ["09:01:40", "approve", "reviewer signed off"], ["09:01:41", "send", "report delivered · logged"]]).map(([t, k, m]) => `<li><time>${t}</time><b>${k}</b><span>${m}</span></li>`).join("")}</ol></article>
-    <a class="bx floor" href="/studio/#/bridge" data-reveal><header><span class="tag">${ko ? "가시화" : "See it"}</span><h3 class="h3">${ko ? "AI마다 지금 무엇을 하는지 한눈에" : "See what every AI is doing, at a glance"}</h3><span class="go">${ko ? "모델하우스 열기" : "Open the model house"} ${ARR}</span></header>${shot("floor", ko, "", true)}</a>
-  </div>
-</div></section>
-
-<section class="sec dark" aria-labelledby="h-method"><div class="wrap">
-  ${head(ko ? "방법론" : "Method", ko ? "발견, 설계, 구현, 운영" : "Discover. Architect. Engineer. Govern.", "h-method", ko ? "단계마다 눈으로 확인할 수 있는 산출물이 남고, 다음 단계로 갈지는 그 산출물을 보고 함께 정합니다." : "Every stage leaves something you can inspect, and we decide together whether to move on.")}
-  <div class="method" data-method>
-    <div class="stage" aria-hidden="true"><svg class="dial" viewBox="0 0 400 400"><circle class="trk" cx="200" cy="200" r="150"/><circle class="arc" cx="200" cy="200" r="150" transform="rotate(-90 200 200)" stroke-dasharray="942.5" stroke-dashoffset="706.9"/>
-      ${METHOD.map((m, i) => { const a = (i / 4) * 2 * Math.PI - Math.PI / 2, x = 200 + 150 * Math.cos(a), y = 200 + 150 * Math.sin(a), tx = 200 + 186 * Math.cos(a), ty = 200 + 186 * Math.sin(a) + 4; return `<g class="pt${i === 0 ? " on" : ""}" data-pt="${i}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle">${ko ? m.k[0] : m.e[0]}</text></g>`; }).join("")}
-      <g class="center"><text x="200" y="196" text-anchor="middle" data-dial-n>01</text><text class="s" x="200" y="224" text-anchor="middle" data-dial-t>${METHOD[0].k[1]}</text></g></svg></div>
-    <div class="steps">${METHOD.map((m, i) => `<div class="step${i === 0 ? " on" : ""}" data-step="${i}" data-name="${m.k[1]}"><span class="num">0${i + 1} · ${m.k[1]}</span><h3 class="h3">${ko ? m.k[0] : m.e[0]}</h3><p>${ko ? m.kt : m.et}</p><div class="out">${(ko ? m.ko : m.eo).split(" · ").map((x) => `<span>${x}</span>`).join("")}</div></div>`).join("")}</div>
-  </div>
-</div></section>
-
-<section class="sec dark" style="padding-top:0" aria-labelledby="h-demo"><div class="wrap">
-  ${head(ko ? "실제로 작동하는 시스템" : "A system that runs", ko ? "설명 대신, 움직이는 화면으로" : "Not a description. A working screen.", "h-demo", ko ? "아래는 AI 네 개가 각자의 업무를 수행하는 모습을 Studio Demo의 엔진으로 그대로 돌린 것입니다." : "Below, the Studio Demo engine runs four AI agents doing their own work, live in your browser.")}
-  <div class="demo">
-    <div class="demo-frame" data-demo><div class="demo-bar"><span class="live">${ko ? "시뮬레이션 · 가상 데이터" : "Simulation · synthetic data"}</span><span>studio / model-house</span><button type="button" data-demo-toggle aria-pressed="true">${ko ? "일시정지" : "Pause"}</button></div>
-      <div class="demo-stage mini" data-demo-stage><p class="ph">${ko ? "시연을 불러오는 중…" : "Loading demo…"}</p></div>
-      <ol class="demo-feed" data-demo-feed aria-label="${ko ? "방금 일어난 일" : "Latest activity"}" aria-live="off"></ol></div>
-    <div class="demo-side"><h3 class="h3" style="color:#fff">${ko ? "Studio Demo에서 직접 확인할 수 있는 것" : "What you can check in the Studio Demo"}</h3>
-      <ul class="checks">${(ko ? [["6단계 업무 흐름", "기획·설계·제작·검증·검토·공개"], ["사람의 승인 관문", "범위·설계·검토·공개 네 지점에서 멈춤"], ["정직한 검증 기록", "실행하지 않은 검사는 ‘미검증’"], ["실패와 복구", "오류를 숨기지 않고 수정·재검사"]] : [["A six-stage workflow", "plan · design · build · verify · review · release"], ["Human approval gates", "it stops at scope, design, review and release"], ["Honest verification", "checks that have not run stay ‘unverified’"], ["Failure and recovery", "errors are shown, fixed and re-checked"]]).map(([b, s]) => `<li><span><b>${b}</b> — ${s}</span></li>`).join("")}</ul>
-      <div class="ctas" style="margin-top:0"><a class="btn" href="/studio/">${ko ? "Studio Demo 열기" : "Open the Studio Demo"} ${ARR}</a><a class="btn ghost" href="/studio/#/bridge">${ko ? "모델하우스 크게 보기" : "Full model house"}</a></div>
-      <p class="honest">${ko ? "이 화면은 브라우저 안에서 돌아가는 시뮬레이션입니다. 실제 AI 호출이나 고객 데이터를 쓰지 않으며, 실제 AI 실행은 별도 설정이 있을 때만 켜집니다." : "This is a simulation running in your browser. It makes no real AI calls and uses no client data; live AI execution is enabled only with separate configuration."}</p></div>
-  </div>
-</div></section>
-
-<section class="room" data-room aria-labelledby="h-room"><div class="room-pin">
-  <div class="room-head wrap"><p class="kicker">${ko ? "AI 작업실" : "The AI workroom"}</p><h2 class="h2" id="h-room">${ko ? "AI들이 일하는 방으로,<br>직접 들어가 보세요." : "Step inside the room<br>where the AI works."}</h2></div>
-  <a class="room-win" href="/studio/#/bridge" data-room-go aria-label="${ko ? "AI 작업실 입장 — 3D 라운지 시뮬레이션 열기" : "Enter the AI workroom — open the 3D lounge simulation"}">
-    <img src="/assets/room.webp" srcset="/assets/room-1200.webp 1200w, /assets/room.webp 2400w" sizes="100vw" width="2400" height="1500" loading="lazy" decoding="async" alt="${ko ? "고층 라운지의 3D 작업실. 번호가 붙은 책상과 자료실·승인 데스크 사이를 AI 캐릭터들이 오간다." : "A 3D workroom in a high-rise lounge, with numbered desks, a library and an approval desk between which AI characters move."}">
-    <span class="room-ui" aria-hidden="true">
-      <span class="room-chip">${ko ? "시뮬레이션 · 가상 데이터" : "Simulation · synthetic data"}</span>
-      <span class="room-title"><b>${ko ? "AI 작업실" : "AI workroom"}</b><span>${ko ? "60F 라운지 · 3D · 직접 조작" : "60F lounge · 3D · interactive"}</span></span>
-      <span class="room-cta">${ko ? "작업실 입장" : "Enter the room"} <i>→</i></span>
-    </span>
-  </a>
-  <ul class="room-notes wrap" aria-label="${ko ? "작업실에서 할 수 있는 것" : "In the room"}">${(ko ? [["따라가기", "AI 하나를 눌러 카메라로 따라갑니다"], ["시점", "전경 · 책상 · 창가 · 위에서"], ["사고 넣기", "실패와 복구를 직접 일으켜 봅니다"]] : [["Follow", "tap an AI and the camera follows it"], ["Views", "overview · desk · window · top"], ["Inject a fault", "trigger a failure and watch the recovery"]]).map(([b, t]) => `<li><b>${b}</b><span>${t}</span></li>`).join("")}</ul>
-</div></section>
-
-<section class="prx-teaser" aria-labelledby="h-prx"><div class="grain" aria-hidden="true"></div><div class="wrap">
-  <div><p class="kicker">${ko ? "신규 · AI PR 스튜디오" : "New · AI PR Studio"}</p><h2 class="h2" id="h-prx" data-reveal>${ko ? "하나의 소식이,<br>여섯 개의 장면이 되기까지." : "One piece of news.<br>Six scenes."}</h2>
-    <p class="body" data-reveal>${ko ? "회사의 상황 · 포지션 · 결을 먼저 진단하고, 인스타그램 · 링크드인 · 쇼츠 · 보도자료 · 뉴스레터 · 블로그에 맞게 바꿉니다. 에이전트가 쓰고, 사람은 승인만 합니다." : "We diagnose your situation, position and voice, then shape one story for Instagram, LinkedIn, Shorts, press, newsletter and blog. Agents write; people approve."}</p>
-    <div class="ctas" data-reveal><a class="btn" href="${path(lang, "pr")}" data-magnet>${ko ? "라이브 시연 보기" : "See the demo"} ${ARR}</a><a class="btn ghost" href="${path(lang, "contact")}?service=pr">${ko ? "파일럿 신청" : "Apply for the pilot"}</a></div></div>
-  <div class="prx-hero-reel" data-reveal><div class="prx-screen"><video class="prx-video" autoplay muted loop playsinline preload="metadata" poster="/assets/pr-demo.webp" aria-label="${ko ? "AI PR 스튜디오 시연 녹화 영상" : "Recording of the AI PR Studio demo"}"><source src="/assets/pr-demo.webm" type="video/webm"></video></div><p class="prx-tag">${ko ? "시연 녹화 · 브라우저에서 생성한 가상 문안" : "Demo recording · synthetic copy generated in the browser"}</p></div>
-</div></section>
-
-<section class="sec" aria-labelledby="h-ind"><div class="wrap">
-  ${head(ko ? "적용 분야" : "Where it applies", ko ? "문서와 규칙이 많은 업무에서 특히 효과가 큽니다" : "Most valuable where documents and rules pile up", "h-ind")}
-  <div class="ind">${INDUSTRIES.map((x) => { const [h, b, ex] = ko ? x.k : x.e; return `<div class="tile" data-reveal><h3 class="h3">${h}</h3><p>${b}</p><div class="ex">${ex.map((e) => `<span>${e}</span>`).join("")}</div></div>`; }).join("")}</div>
-  <p class="note">${ko ? "적용 가능한 업무의 예시이며, 고객 수행 사례가 아닙니다. 아뜰리에 AX는 법률 자문이나 법률 사무를 제공하지 않으며 고객의 법률적·전문적 판단을 대신하지 않습니다." : "These are examples of applicable work, not client case studies. Atelier AX does not provide legal advice or legal services and does not replace a client's legal or professional judgement."}</p>
-</div></section>
-
-<section class="sec white" aria-labelledby="h-founder"><div class="wrap founder">
-  <div class="l"><p class="kicker">${ko ? "대표" : "Founder"}</p><p class="big" id="h-founder"><span class="fill" data-fill>${ko ? "기획한 사람이 만들고,<br>만든 사람이 설명합니다." : "The person who designs it<br>builds it — and explains it."}</span></p>
-    <p class="lede" style="font-size:17px">${ko ? "아뜰리에 AX는 대표 한 사람이 직접 운영하는 스튜디오입니다. 첫 상담에서 들은 이야기가 설계서가 되고, 그 설계서를 쓴 사람이 직접 시스템을 만들고 운영 방법을 설명합니다." : "Atelier AX is run directly by its founder. What you say in the first conversation becomes the design, and the person who wrote that design builds the system and explains how to run it."}</p>
-    <div class="ctas"><a class="btn ghost" href="${path(lang, "about")}">${ko ? "회사 소개" : "About the studio"} ${ARR}</a></div></div>
-  <div class="r"><div class="profile" data-reveal><div class="who"><span class="mono">${MARK("#eef2fb")}</span><div><b>${f.name}</b><span>${f.role}</span><span>${f.line}</span></div></div>
-    <dl class="facts">${f.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl></div></div>
-</div></section>
-
-<section class="sec" aria-labelledby="h-start"><div class="wrap">
-  ${head(ko ? "시작하는 방법" : "How to start", ko ? "정리된 기획서가 없어도 됩니다" : "No formal brief required", "h-start")}
-  <ol class="steps4 stack" data-stack>${(ko ? [["문의", "해결하고 싶은 업무를 짧게 적어 보내 주세요."], ["첫 대화", "현재 흐름과 목표를 함께 확인합니다."], ["범위와 제안", "범위·일정·산출물을 제안드립니다."], ["착수", "작은 과제부터 시작해 단계마다 결과를 봅니다."]] : [["Enquiry", "Send a short note about the work you want to change."], ["First conversation", "We look at the current flow and the goal together."], ["Scope & proposal", "We propose scope, schedule and deliverables."], ["Start", "We begin small and review results at every stage."]]).map(([b, s], i) => `<li style="--i:${i}"><div class="st-card"><span class="st-n">0${i + 1}</span><div class="st-t"><b>${b}</b><span>${s}</span></div><span class="st-ico">${[ICON.doc, ICON.split, ICON.gather, ICON.gear][i]}</span></div></li>`).join("")}</ol>
-</div></section>
-<section class="finale" aria-labelledby="h-fin"><div class="wall" aria-hidden="true">${[["lounge-desk", "board", "floor", "console", "lounge-window"], ["studio", "lounge", "lounge-top", "board", "floor"], ["console", "lounge-window", "studio", "lounge-desk", "lounge"]].map((row, r) => `<div class="wall-row${r % 2 ? " rev" : ""}">${[...row, ...row].map((k) => `<img src="/assets/shots/${k}-s.webp" width="640" height="400" loading="lazy" decoding="async" alt="">`).join("")}</div>`).join("")}</div><div class="grain" aria-hidden="true"></div><div class="wrap">
-  <p class="kicker">${ko ? "다음 장면" : "Next scene"}</p>
-  <h2 class="display" id="h-fin" data-reveal="mask">${ko ? "다음 장면은,<br><span class=\"grad\">당신의 업무입니다.</span>" : "The next scene<br><span class=\"grad\">is your work.</span>"}</h2>
-  <p class="lede" data-reveal>${ko ? "지금 어떻게 일하는지, 무엇이 불편한지만 적어 주시면 됩니다. 내용을 확인한 뒤 대표가 직접 회신드립니다." : "Just describe how the work is done today and what gets in the way. The founder will reply personally."}</p>
-  <div class="ctas" data-reveal><a class="btn light" href="${path(lang, "contact")}" data-magnet>${ko ? "상담 신청하기" : "Start a conversation"} ${ARR}</a><a class="btn ghost" href="/studio/">${ko ? "Studio Demo 보기" : "See the Studio Demo"}</a></div>
-  <dl class="credits" data-reveal>${(ko ? [["진단", "업무 흐름 · 병목"], ["설계", "사람과 AI의 역할"], ["구현", "자동화 · AI 개발"], ["운영", "승인 · 기록 · 개선"]] : [["Diagnose", "flow · bottlenecks"], ["Design", "roles for people & AI"], ["Build", "automation · AI software"], ["Operate", "approval · records · improvement"]]).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
-</div></section>` });
+<script type="module" src="/assets/film-ui.js?v=${V}"></script>` });
 };
 
 pages.services = (lang) => {
