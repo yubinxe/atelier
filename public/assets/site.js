@@ -350,3 +350,9 @@ if (stack && !reduce) {
   addEventListener("message", (e) => { if (e.source === fr.contentWindow && e.data?.type === "atelier-office-h" && e.data.h > 200) { ih = Math.min(2400, Math.round(e.data.h)); fit(); } });
   addEventListener("resize", fit); fit();
 })();
+
+// 준비도 점검 결과를 상담 양식에 채운다(같은 탭 sessionStorage, 한 번만). 보내기 전에는 전송되지 않는다.
+{ const ta = document.querySelector("#contact #f-message");
+  if (ta && !ta.value) { let v = null; try { v = sessionStorage.getItem("atelier-check"); sessionStorage.removeItem("atelier-check"); } catch { /* 접근 불가 */ }
+    if (v) { const ko = document.documentElement.lang !== "en"; ta.value = `${v.slice(0, 600)}\n\n`;
+      const h = document.createElement("p"); h.className = "ck-filled"; h.textContent = ko ? "점검 결과를 채워 두었습니다. 고치거나 지워도 됩니다." : "Your check result is filled in. Edit or delete it as you like."; ta.after(h); } } }

@@ -6,7 +6,7 @@ import { ORG, SERVICES, METHOD, WORK, PAINS, BA, DIFF, INDUSTRIES, FOUNDER, FAQ,
 import { ldJson, articleLd, blogLd, PERSON } from "./schema.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, "..", "public");
-const V = "11"; // 정적 자산 캐시 버전
+const V = "12"; // 정적 자산 캐시 버전
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const MARK = (c = "currentColor") => `<svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="6" fill="none" stroke="${c}" stroke-width="1.5"/><path d="M7 21V12a6 6 0 0 1 12 0v9" fill="none" stroke="${c}" stroke-width="1.5"/><path d="M13 6.5V21" stroke="#9dbbff" stroke-width="1.5"/></svg>`;
 const ARR = '<span class="arr" aria-hidden="true">→</span>';
@@ -82,7 +82,7 @@ ${body}
   <div class="grid">
     <div class="who"><a class="brand" href="${path(lang, "")}">${MARK()}<span>Atelier AX</span></a><p>${t.foot.tag}</p></div>
     <nav aria-label="${t.foot.company}"><b>${t.foot.company}</b><a href="${path(lang, "about")}">${t.nav[4][1]}</a><a href="${path(lang, "contact")}">${t.contact}</a></nav>
-    <nav aria-label="${t.foot.explore}"><b>${t.foot.explore}</b><a href="${path(lang, "services")}">${t.nav[0][1]}</a><a href="${path(lang, "work")}">${t.nav[1][1]}</a><a href="${path(lang, "lab")}">${t.nav[2][1]}</a><a href="${path(lang, "insights")}">${t.nav[3][1]}</a><a href="/studio/">${t.foot.demo}</a><a href="/office/">${lang === "ko" ? "운영실" : "Operations room"}</a></nav>
+    <nav aria-label="${t.foot.explore}"><b>${t.foot.explore}</b><a href="${path(lang, "services")}">${t.nav[0][1]}</a><a href="${path(lang, "work")}">${t.nav[1][1]}</a><a href="${path(lang, "lab")}">${t.nav[2][1]}</a><a href="${path(lang, "insights")}">${t.nav[3][1]}</a><a href="/studio/">${t.foot.demo}</a><a href="/office/">${lang === "ko" ? "운영실" : "Operations room"}</a><a href="${path(lang, "check")}">${lang === "ko" ? "AX 준비도 점검" : "Readiness check"}</a></nav>
     <nav aria-label="${t.foot.legal}"><b>${t.foot.legal}</b><a href="${path(lang, "privacy")}">${t.foot.privacy}</a><a href="${path(other, altPage)}" hreflang="${other}" lang="${other}">${t.otherLabel}</a></nav>
   </div>
   <div class="legal"><span>${t.foot.biz}</span><span><a href="mailto:${ORG.email}">${ORG.email}</a></span><span>© ${ORG.founded} Atelier AX</span></div>
@@ -151,6 +151,7 @@ pages.home = (lang) => {
     <p class="lede" data-rise style="--d:1.25s">${ko ? "아뜰리에 AX는 기업의 업무를 진단하고, AI와 자동화를 결합해 실제로 운영할 수 있는 시스템으로 구현하는 독립 AX 컨설팅 스튜디오입니다." : "Atelier AX is an independent AX consulting studio. We diagnose how your work is done, then combine AI and automation into systems your team can actually run."}</p>
     <p class="motto" data-rise style="--d:1.4s">${ko ? "기획한 사람이 만들고, 만든 사람이 설명합니다." : "The person who designs it builds it — and explains it."}</p>
     <div class="ctas" data-rise style="--d:1.55s"><a class="btn" href="${path(lang, "contact")}" data-magnet>${ko ? "상담 신청하기" : "Start a conversation"} ${ARR}</a><a class="btn ghost" href="/office/">${ko ? "운영실 보기" : "See the operations room"}</a></div>
+    <p class="hero-ck" data-rise style="--d:1.7s"><a href="${path(lang, "check")}">${ko ? "우리 회사 AX 준비도 2분 점검" : "Check your AX readiness in 2 minutes"} ${ARR}</a></p>
   </div>
   <div class="hero-vis" data-rise style="--d:1.1s"><figure class="hf hf1" data-depth="22" aria-hidden="true">${shot("lounge-desk", ko)}<figcaption>${ko ? "3D 라운지" : "3D lounge"}</figcaption></figure><figure class="hf hf2" data-depth="34" aria-hidden="true">${shot("board", ko)}<figcaption>${ko ? "진행 보드" : "Project board"}</figcaption></figure>${flowSVG(ko)}</div>
 </div>
@@ -205,6 +206,7 @@ pages.home = (lang) => {
       <ul>${(ko ? ["업무 지도 · 누가, 언제, 무엇을", "규칙과 예외 목록", "데이터 구조와 최신본 기준", "승인 관문과 실행 기록", "모델을 바꿔도 남는 설계"] : ["A map of the work: who, when, what", "Rules and the list of exceptions", "Data structure and a single source of truth", "Approval gates and run records", "A design that survives a model change"]).map((x) => `<li>${x}</li>`).join("")}</ul></div>
   </div>
   <p class="gap-end">${ko ? "아뜰리에 AX는 오른쪽을 만듭니다. 모델과 현장 사이의 격차가 우리가 메우는 자리입니다." : "Atelier AX builds the right-hand column. The gap between the model and the floor is the work we do."} ${ko ? `<a href="/insights/great-sleep-theory-gap/">칼럼 읽기 ${ARR}</a>` : ""}</p>
+  <div class="gap-cta"><a class="btn" href="${path(lang, "check")}" data-magnet>${ko ? "우리 회사 격차 재 보기" : "Measure our gap"} ${ARR}</a><span class="meta">${ko ? "질문 10개 · 약 2분 · 응답은 전송되지 않습니다" : "10 questions · about 2 minutes · nothing is sent"}</span></div>
 </div></section>
 
 <section class="zp" data-zp aria-labelledby="h-zp"><div class="zp-head wrap"><p class="kicker">${ko ? "작업 화면" : "On screen"}</p><h2 class="h2" id="h-zp">${ko ? "설명보다 먼저,<br>실제로 움직이는 화면." : "Before the explanation,<br>a screen that actually runs."}</h2></div>
@@ -500,6 +502,16 @@ function postPage(p) {
   <p class="note">${esc(p.note)}</p><p class="note"><a href="${path(lang, "insights")}">${ko ? "← 인사이트 목록" : "← All insights"}</a></p></div></section>` });
 }
 
+pages.check = (lang) => {
+  const ko = lang === "ko";
+  return layout({ lang, page: "check", title: ko ? "AX 준비도 점검 — 2분" : "AX readiness check — 2 minutes",
+    desc: ko ? "더 좋은 모델이 나오는 날, 우리 회사는 그 성능을 받을 수 있을까요? 질문 10개로 업무 지도·자료·확인·기록의 준비도를 재고, 2주 안에 할 일을 받아 봅니다. 응답은 전송되지 않습니다." : "When a better model arrives, can your company use it that day? Ten questions measure your map, data, checks and records, and return a two-week plan. Your answers are not sent.",
+    body: `<section class="page-head"><div class="wrap"><p class="kicker">${ko ? "AX 준비도 점검" : "AX readiness check"}</p><h1 class="display">${ko ? "더 좋은 모델이 나오는 날,<br>우리 회사는 준비됐을까요?" : "When a better model arrives,<br>is your company ready for it?"}</h1>
+  <p class="lede">${ko ? "모델은 계속 좋아집니다. 그 성능이 우리 일에 닿으려면 업무 지도, 자료, 확인, 기록이 먼저 있어야 합니다. 어디가 비어 있는지 지금 재 보세요." : "Models keep improving. For that to reach your work, you need a map, clean data, checks and records first. See where yours is missing."}</p></div></section>
+<section class="sec ck-sec"><div class="wrap"><div class="ck" data-check><noscript><p>${ko ? "이 점검은 자바스크립트가 필요합니다. 상담 페이지로 문의해 주세요." : "This check needs JavaScript. Please use the contact page instead."}</p></noscript></div></div></section>
+<script type="module" src="/assets/check.js?v=${V}"></script>` });
+};
+
 pages.contact = (lang) => {
   const ko = lang === "ko", faq = ko ? FAQ.k : FAQ.e;
   const svc = SERVICES.map((s) => [s.id, svcName(s, lang)]).concat([["unsure", ko ? "아직 모르겠음" : "Not sure yet"]]);
@@ -568,7 +580,7 @@ for (const lang of ["ko", "en"]) for (const [name, fn] of Object.entries(pages))
 written.push(out("404.html", nf));
 for (const post of POSTS) written.push(out(`${post.lang === "en" ? "en/" : ""}insights/${post.slug}/index.html`, postPage(post)));
 written.push(out("assets/site.css", "/* fonts: Pretendard Variable · JetBrains Mono (Latin) — files under /_next/static/media */\n" + readFileSync(join(HERE, "fonts.css.part"), "utf8") + "\n" + readFileSync(join(HERE, "style.css"), "utf8")));
-const urls = ["", "services", "pr", "work", "lab", "about", "contact", "privacy"];
+const urls = ["", "services", "check", "pr", "work", "lab", "about", "contact", "privacy"];
 const hasPosts = { ko: POSTS.some((p) => p.lang === "ko"), en: POSTS.some((p) => p.lang === "en") };
 const pair = (u, l) => `<url><loc>${ORG.url + path(l, u)}</loc><xhtml:link rel="alternate" hreflang="${l}" href="${ORG.url + path(l, u)}"/></url>`;
 const smEntries = urls.flatMap((u) => [pair(u, "ko"), pair(u, "en")])
