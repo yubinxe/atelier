@@ -5,7 +5,7 @@ import { validate, store } from "../api/_lib/contact.js";
 import { pages } from "../site/build.mjs"; // 불러오면 public/ 을 다시 쓴다 — 커밋된 결과와 같아야 한다
 
 const P = (r) => "public/" + r;
-const PAGES = ["", "services/", "pr/", "work/", "lab/", "about/", "contact/", "privacy/"];
+const PAGES = ["", "services/", "check/", "pr/", "work/", "lab/", "about/", "contact/", "privacy/"];
 const POSTS = ["insights/lh-reform-split-before-numbers/", "insights/youth-policy-2027-action-plan-two-lines/", "insights/youth-finance-2027-six-doors/", "insights/vacant-stores-youth-mall/", "insights/sh-52-jeonse-waitlist/", "insights/great-sleep-theory-gap/", "insights/youth-policy-application-threshold/", "insights/ai-approval-gate-bottleneck/", "insights/youth-housing-eligibility-verdict/", "insights/dawn-bus-two-seouls/", "insights/four-am-timetable/", "insights/rule-gap-stopping-points/", "insights/debt-relief-without-application/", "insights/first-year-small-business-blindspot/", "insights/early-twenties-employment-cliff/", "insights/youth-savings-account-gap/", "insights/seoul-youth-ai-growth-pass/", "insights/open-document-structure-gap/", "insights/youth-housing-contract-gate/", "insights/youth-livelihood-benefit-split/"];
 const LEGAL_POST = "insights/ai-approval-gate-bottleneck/"; // 전 직장을 '법무법인'으로만 쓰는 글
 const files = PAGES.flatMap((p) => [p + "index.html", "en/" + p + "index.html"]);
