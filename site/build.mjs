@@ -508,7 +508,7 @@ pages.check = (lang) => {
     desc: ko ? "더 좋은 모델이 나오는 날, 우리 회사는 그 성능을 받을 수 있을까요? 질문 10개로 업무 지도·자료·확인·기록의 준비도를 재고, 2주 안에 할 일을 받아 봅니다. 응답은 전송되지 않습니다." : "When a better model arrives, can your company use it that day? Ten questions measure your map, data, checks and records, and return a two-week plan. Your answers are not sent.",
     body: `<section class="page-head"><div class="wrap"><p class="kicker">${ko ? "AX 준비도 점검" : "AX readiness check"}</p><h1 class="display">${ko ? "더 좋은 모델이 나오는 날,<br>우리 회사는 준비됐을까요?" : "When a better model arrives,<br>is your company ready for it?"}</h1>
   <p class="lede">${ko ? "모델은 계속 좋아집니다. 그 성능이 우리 일에 닿으려면 업무 지도, 자료, 확인, 기록이 먼저 있어야 합니다. 어디가 비어 있는지 지금 재 보세요." : "Models keep improving. For that to reach your work, you need a map, clean data, checks and records first. See where yours is missing."}</p></div></section>
-<section class="sec ck-sec"><div class="wrap"><div class="ck" data-check><noscript><p>${ko ? "이 점검은 자바스크립트가 필요합니다. 상담 페이지로 문의해 주세요." : "This check needs JavaScript. Please use the contact page instead."}</p></noscript></div></div></section>
+<section class="sec ck-sec"><div class="wrap"><div class="ck" data-check><div class="ck-intro"><p class="meta">${ko ? `점검을 불러오는 중입니다. 계속 이 문구가 보이면 새로고침하거나 <a href="${path(lang, "contact")}">상담 페이지</a>로 문의해 주세요.` : `Loading the check. If this message stays, refresh the page or <a href="${path(lang, "contact")}">contact us</a>.`}</p></div><noscript><p>${ko ? "이 점검은 자바스크립트가 필요합니다. 상담 페이지로 문의해 주세요." : "This check needs JavaScript. Please use the contact page instead."}</p></noscript></div></div></section>
 <script type="module" src="/assets/check.js?v=${V}"></script>` });
 };
 
